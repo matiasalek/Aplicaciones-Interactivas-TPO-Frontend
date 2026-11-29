@@ -11,7 +11,7 @@ La consigna (**TPO Segundo Cuatrimestre 2026.pdf**) está en el [repositorio del
 
 ## Ejecución local
 
-Requisitos: Node.js 24 (versión de referencia 24.20.0, fijada en `.node-version`) y npm. El backend tiene que estar funcionando con su base de datos preparada.
+Requisitos: Node.js 24 o posterior (versión de referencia 24.20.0, fijada en `.node-version`) y npm. El backend tiene que estar funcionando con su base de datos preparada.
 
 1. Obtener el código: descomprimir `Aplicaciones-Interactivas-TPO.zip` y `Aplicaciones-Interactivas-TPO-Frontend.zip` en una misma carpeta. Como alternativa, clonar ambos repositorios:
 

@@ -299,7 +299,7 @@ El diseño usa modo claro, menú móvil, grillas adaptables y tablas administrat
 
 ### Requisitos
 
-Node.js **24** (versión de referencia 24.20.0, fijada en `.node-version` de cada proyecto), npm y PostgreSQL **17**. Git solo es necesario para clonar los repositorios. Postman es opcional. El sistema usa tres puertos locales: PostgreSQL 5432, API 3000 y sitio 5173.
+Node.js **24 o posterior** (versión de referencia 24.20.0, fijada en `.node-version` de cada proyecto), npm y PostgreSQL **17**. Git solo es necesario para clonar los repositorios. Postman es opcional. El sistema usa tres puertos locales: PostgreSQL 5432, API 3000 y sitio 5173.
 
 ### Paso 0 · Obtener el código
 
