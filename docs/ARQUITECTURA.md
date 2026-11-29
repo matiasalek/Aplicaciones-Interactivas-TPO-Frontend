@@ -73,7 +73,7 @@ flowchart LR
   Vista[Componentes React] --> Validacion[Validación local]
   Validacion --> Cliente[Cliente Fetch]
   Cliente --> Proxy[Proxy Vite /api]
-  Proxy --> API[API REST existente]
+  Proxy --> API[API REST Express]
   API --> BD[(PostgreSQL)]
   API --> Respuesta[JSON o error]
   Respuesta --> Vista
@@ -87,11 +87,9 @@ Los formularios tienen etiquetas, errores asociados, foco en el primer error y f
 
 Las reglas locales de correo, teléfono, URLs y precisión del precio están alineadas con los contratos del servidor. El backend reutiliza esquemas comunes para correo, teléfono y URLs; valida números JSON sin convertir nulos o booleanos. Las contraseñas nuevas se comprueban también por su longitud UTF-8 para impedir truncamiento. La confirmación de contraseña queda en la interfaz y las comprobaciones de unicidad, relaciones y autorización siguen en el servidor.
 
-Al salir de un campo hacia el botón de envío, el formulario realiza la validación en el envío mismo para evitar que un mensaje nuevo desplace el botón antes de completar el clic. Se conservan las validaciones al salir hacia otros campos y la actualización de errores al escribir.
-
 ## Productos destacados
 
-`FeaturedProducts.jsx` consulta `/products?isFeatured=true&limit=4&sort=offers_first` con el hook cancelable existente. El enlace conduce a `/productos?isFeatured=true`. El catálogo conserva el filtro al buscar, ordenar, paginar y recargar.
+`FeaturedProducts.jsx` consulta `/products?isFeatured=true&limit=4&sort=offers_first` con el hook de carga cancelable. El enlace conduce a `/productos?isFeatured=true`. El catálogo conserva el filtro al buscar, ordenar, paginar y recargar.
 
 PostgreSQL guarda la selección manual en `is_featured` desde la migración `006_add_featured_products.sql`. En la API pública, `isFeatured` incluye además los productos activos con oferta publicada. Inicio ordena primero las ofertas y luego completa con la selección manual. Administración usa la selección manual en su filtro y en el interruptor. El listado reutiliza el componente de precios del catálogo para mostrar el importe vigente.
 
@@ -99,12 +97,12 @@ PostgreSQL guarda la selección manual en `is_featured` desde la migración `006
 
 `ProductImagesEditor.jsx` integra la principal y las imágenes adicionales con el formulario: conserva nombres de campos propios para errores y foco, controla hasta diez URLs únicas y modifica el orden antes de guardar. Al enviar se forma `imageUrls`, un único arreglo ordenado; la primera entrada es la principal. Las URLs se recortan y validan antes del envío, y el servidor repite esas validaciones.
 
-`ProductGallery.jsx` muestra la imagen seleccionada con `ProductImage`, miniaturas accesibles y contador. Las alternativas de carga se aplican por imagen. Una sola imagen no agrega controles de selección. No hay carrusel automático ni dependencia adicional.
+`ProductGallery.jsx` muestra la imagen seleccionada con `ProductImage`, miniaturas accesibles y contador. Las alternativas de carga se aplican por imagen. Una sola imagen no agrega controles de selección.
 
-La API mantiene `imageUrl` por compatibilidad y agrega `imageUrls` en listados y detalles. `product_images` guarda URL y posición por producto; la clave compuesta conserva posiciones únicas y la referencia al producto tiene eliminación en cascada. `products.image_url` mantiene la principal por compatibilidad y se actualiza en la misma transacción que la colección. Las ediciones bloquean la fila del producto para evitar colecciones mezcladas en escrituras simultáneas. La lectura usa una subconsulta agregada por producto, sin multiplicar filas ni alterar la paginación.
+La API devuelve `imageUrl` (principal) e `imageUrls` (galería completa) en listados y detalles. `product_images` guarda URL y posición por producto; la clave compuesta conserva posiciones únicas y la referencia al producto tiene eliminación en cascada. `products.image_url` guarda la principal y se actualiza en la misma transacción que la colección. Las ediciones bloquean la fila del producto para evitar colecciones mezcladas en escrituras simultáneas. La lectura usa una subconsulta agregada por producto, sin multiplicar filas ni alterar la paginación.
 
 ## Datos del dashboard
 
-`Dashboard.jsx` carga las métricas al montarse y al pulsar Actualizar. `lib/dashboard.js` recorre `/admin/products` en páginas de 100, lee `/categories` y consulta `/inquiries?status=…&limit=1` para cada estado, aprovechando `meta.total` sin descargar todos los mensajes. Se usan solicitudes autenticadas con el cliente existente.
+`Dashboard.jsx` carga las métricas al montarse y al pulsar Actualizar. `lib/dashboard.js` recorre `/admin/products` en páginas de 100, lee `/categories` y consulta `/inquiries?status=…&limit=1` para cada estado, aprovechando `meta.total` sin descargar todos los mensajes. Las solicitudes van autenticadas con el token de la sesión.
 
 La visibilidad, la disponibilidad y la distribución por categoría se calculan sobre todos los productos. Se conservan las categorías sin productos. El desmontaje cancela las solicitudes y un error evita presentar resultados parciales. Si cambia el total de productos o aparecen duplicados durante la paginación, se solicita reintentar. No hay una instantánea transaccional entre endpoints ni actualización periódica. Las barras usan CSS y cantidades en texto, sin bibliotecas de gráficos.

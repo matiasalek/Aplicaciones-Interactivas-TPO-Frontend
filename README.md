@@ -2,28 +2,47 @@
 
 Frontend del TPO de Aplicaciones Interactivas, separado del repositorio del backend. Incluye el sitio público y el área de administración con React, JavaScript, React Router y CSS Modules. La interfaz utiliza exclusivamente modo claro y está adaptada a dispositivos móviles.
 
-La fuente de verdad es **TPO Segundo Cuatrimestre 2026.pdf**, conservado sin cambios en el repositorio hermano `Aplicaciones-Interactivas-POO`. Los requisitos se relacionan con las pantallas en [docs/REQUISITOS.md](docs/REQUISITOS.md).
+La consigna (**TPO Segundo Cuatrimestre 2026.pdf**) está en el [repositorio del backend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO). Los requisitos se relacionan con las pantallas en [docs/REQUISITOS.md](docs/REQUISITOS.md).
+
+## Documentación de entrega
+
+- [output/pdf/Pixel-Forge-Componentes-TPO-2026.pdf](output/pdf/Pixel-Forge-Componentes-TPO-2026.pdf): documentación técnica y funcional completa, con descripción funcional, modelo de datos, diagrama de navegación y manual de instalación y configuración. La fuente editable es [output/Pixel-Forge-Componentes-TPO-2026.md](output/Pixel-Forge-Componentes-TPO-2026.md).
+- El backend, el script de creación de la base de datos y la consigna están en el proyecto del backend (`Aplicaciones-Interactivas-TPO.zip` o el repositorio [Aplicaciones-Interactivas-TPO](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO)).
 
 ## Ejecución local
 
-Requisitos: Node.js 24 (`.node-version`), npm y el backend actualizado con PostgreSQL, sus nueve migraciones y su carga inicial de al menos 20 productos.
+Requisitos: Node.js 24 (versión de referencia 24.20.0, fijada en `.node-version`) y npm. El backend tiene que estar funcionando con su base de datos preparada.
 
-1. Iniciar PostgreSQL y la API siguiendo el README del backend. La API debe escuchar en `http://localhost:3000`.
-2. En este repositorio:
+1. Obtener el código: descomprimir `Aplicaciones-Interactivas-TPO.zip` y `Aplicaciones-Interactivas-TPO-Frontend.zip` en una misma carpeta. Como alternativa, clonar ambos repositorios:
 
    ```bash
-   fnm use
+   git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO.git
+   git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend.git
+   ```
+
+2. Levantar PostgreSQL y la API siguiendo el inicio rápido del README del backend (`Aplicaciones-Interactivas-TPO/README.md`). La API debe responder en `http://localhost:3000/api/v1/health`.
+3. En otra terminal, desde la carpeta donde están los dos proyectos:
+
+   ```bash
+   cd Aplicaciones-Interactivas-TPO-Frontend
    npm ci
    npm run dev
    ```
 
-3. Abrir **http://127.0.0.1:5173**.
+   Con `fnm` o `nvm`, ejecutar antes `fnm use` o `nvm use` para tomar la versión de `.node-version`.
 
-No es necesario agregar CORS: el servidor de Vite reenvía `/api` al backend. Si la API escucha en otro puerto, copiar `.env.example` a `.env` y ajustar `API_TARGET`; reiniciar Vite después. No se necesita publicar el proyecto.
+4. Abrir **http://127.0.0.1:5173**.
+5. Para el área privada, entrar a **Acceso admin** con la cuenta de demostración que crea la carga inicial del backend:
 
-Si ya tenías el backend anterior, detené la API, ejecutá `npm run db:migrate` desde su carpeta `backend/` y reiniciala antes de usar esta versión. La migración 009 incorpora las fotos locales a los ejemplos del catálogo que siguen con su imagen original.
+   | Correo                 | Contraseña        |
+   | ---------------------- | ----------------- |
+   | `admin@pixelforge.com` | `PixelForge2026!` |
 
-Si PostgreSQL o la API están detenidos, las pantallas muestran un error con la posibilidad de reintentar. No se sustituyen los datos reales por datos ficticios.
+   Para probar el registro de otra cuenta, usar el código de invitación `pixel-forge-demo-2026`, configurado en `ADMIN_INVITE_CODE` del `.env` del backend.
+
+No es necesario agregar CORS: el servidor de Vite reenvía `/api` al backend. Si la API escucha en otro puerto, copiar `.env.example` a `.env` y ajustar `API_TARGET`; reiniciar Vite después.
+
+Si PostgreSQL o la API están detenidos, las pantallas muestran un error con la posibilidad de reintentar.
 
 ## Funcionalidad
 
@@ -49,19 +68,22 @@ En Componentes, **Precio mínimo (ARS)** y **Precio máximo (ARS)** son opcional
 
 El Resumen muestra métricas reales del estado actual del comercio. La disponibilidad y las categorías incluyen productos activos e inactivos. Las barras muestran cantidad y porcentaje sobre el total de productos o consultas, según corresponda; los porcentajes se redondean a enteros y pueden no sumar exactamente 100 %.
 
-Se carga al entrar y se vuelve a consultar con **Actualizar**. Incluye la fecha de última actualización, estados vacíos y reintento ante errores. Los accesos de gestión siguen disponibles si falla la carga. No agrega dependencias ni requiere cambios al backend.
+Se carga al entrar y se vuelve a consultar con **Actualizar**. Incluye la fecha de última actualización, estados vacíos y reintento ante errores. Los accesos de gestión siguen disponibles si falla la carga.
 
 Las métricas describen el estado actual, sin historial ni actualización en tiempo real. Las consultas se cuentan con los totales filtrados de la API; los productos se recorren en páginas de hasta 100. Las solicitudes no forman una transacción única: si se modifica el catálogo durante la lectura y se detectan cambios de total o productos repetidos, se pide reintentar.
 
 ## Primera demostración
 
-1. Registrarse desde **Acceso admin → Creá tu cuenta** con el código `ADMIN_INVITE_CODE` configurado en el `.env` del backend. Se inicia sesión automáticamente.
-2. Completar Información del comercio. Los datos aparecen en Nosotros, Contacto y el pie público.
-3. Revisar las categorías y los 20 productos precargados.
-4. Crear una categoría y un producto, editarlo, desactivarlo y comprobar que desaparece del catálogo público. Activarlo nuevamente.
-5. Enviar una consulta desde el sitio público y gestionarla en Administración → Consultas.
-6. Modificar el perfil y cerrar sesión.
-7. Probar la recuperación de contraseña con una cuenta existente.
+La carga inicial del backend deja datos para recorrer todas las funciones: información del comercio, 20 productos, destacados, dos promociones, una novedad, un borrador y cuatro consultas en distintos estados.
+
+1. Recorrer Inicio (destacados con ofertas y promociones), Componentes, un detalle con su galería, Nosotros y Contacto.
+2. Enviar una consulta desde un producto o desde Contacto.
+3. Entrar a **Acceso admin** con `admin@pixelforge.com` / `PixelForge2026!`. El Resumen muestra las métricas del catálogo y de las consultas.
+4. En Consultas, abrir la consulta nueva, cambiar su estado, guardar un feedback y usar **Responder**.
+5. Crear una categoría y un producto, editarlo, destacarlo, desactivarlo y comprobar que desaparece del catálogo público. Activarlo nuevamente.
+6. En Promociones y novedades, publicar el borrador o crear una oferta y verla en Inicio y en el catálogo.
+7. Modificar Información del comercio y Mi perfil, y cerrar sesión.
+8. Registrar otra cuenta con el código `pixel-forge-demo-2026` y probar la recuperación de contraseña.
 
 ## Productos destacados
 
@@ -71,7 +93,7 @@ Inicio muestra hasta cuatro productos activos en Destacados, con las ofertas pri
 
 No hay límite de productos destacados ni orden manual. Un producto inactivo conserva su selección, pero queda oculto en todo el sitio público; vuelve a aparecer al activarlo. Quitar el destacado no desactiva el producto. La disponibilidad sigue siendo independiente: un destacado puede estar sin stock o a pedido.
 
-Los productos existentes y los nuevos quedan sin destacar por defecto. La migración no selecciona productos automáticamente y repetir el seed conserva las selecciones del administrador. Sin destacados, el inicio muestra un estado vacío y el resto del catálogo sigue disponible. La sección incluye carga, error y reintento. No se agregaron dependencias.
+Los productos nuevos quedan sin destacar por defecto. Sin destacados, el inicio muestra un estado vacío y el resto del catálogo sigue disponible. La sección incluye carga, error y reintento.
 
 ## Galería de imágenes
 
@@ -79,11 +101,11 @@ En el formulario de producto se pueden agregar de una a diez URLs públicas HTTP
 
 Las filas incluyen una vista previa, validaciones por imagen y control de URLs repetidas. Los cambios se guardan al pulsar **Crear producto** o **Guardar producto**. El detalle público permite seleccionar miniaturas con mouse o teclado y muestra la posición actual; un producto con una sola imagen conserva la presentación simple.
 
-El backend devuelve `imageUrls` en orden y conserva `imageUrl` como primera imagen por compatibilidad. La actualización de producto y galería es transaccional. La migración preserva las imágenes anteriores, el seed respeta galerías administradas y la eliminación del producto borra sus registros de imágenes, sin modificar archivos remotos. No se suben archivos ni se agregan dependencias.
+El backend devuelve `imageUrls` en orden e `imageUrl` con la imagen principal. La actualización de producto y galería es transaccional y la eliminación del producto borra sus registros de imágenes. No se suben archivos al servidor.
 
 ## Promociones y novedades
 
-En Administración → Promociones y novedades se puede crear, editar y eliminar una publicación. Elegí el tipo, completá el título y el texto y guardala como **Borrador** o **Publicada**. Inicio muestra las publicaciones visibles desde la más reciente.
+En Administración → Promociones y novedades se puede crear, editar y eliminar una publicación. Se elige el tipo, se completan el título y el texto y se guarda como **Borrador** o **Publicada**. Inicio muestra las publicaciones visibles desde la más reciente.
 
 Una promoción puede asociarse a un producto con un precio menor al habitual. Las tarjetas, el detalle y el listado de Productos en Administración muestran **Oferta**, el precio habitual tachado y el precio promocional. El rango y el orden usan el precio vigente. Se permite hasta una promoción publicada por producto. Volverla a borrador o eliminarla restablece el precio habitual. Desactivar el producto oculta también su anuncio público hasta que vuelva a estar activo.
 
@@ -93,23 +115,21 @@ Todos los formularios validan antes de enviar y el backend vuelve a validar los 
 
 Imágenes y redes requieren URLs completas HTTP/HTTPS de hasta 2000 caracteres. El correo usa el mismo formato práctico en ambos lados; el servidor elimina espacios exteriores y lo guarda en minúsculas. Los teléfonos admiten al menos cinco dígitos, hasta 50 caracteres y los separadores habituales: espacios, puntos, guiones, paréntesis y `+` al inicio, sin imponer un país.
 
-Las contraseñas nuevas requieren entre 8 y 72 caracteres y no pueden exceder 72 bytes UTF-8, límite de la biblioteca de contraseñas. Con emojis o letras acentuadas, el máximo de caracteres puede ser menor. El inicio de sesión conserva la compatibilidad con credenciales existentes. La confirmación se comprueba en la interfaz; la unicidad de correos, las relaciones y los permisos se garantizan en el servidor y la base de datos.
+Las contraseñas nuevas requieren entre 8 y 72 caracteres y no pueden exceder 72 bytes UTF-8, límite de la biblioteca de contraseñas. Con emojis o letras acentuadas, el máximo de caracteres puede ser menor. La confirmación se comprueba en la interfaz; la unicidad de correos, las relaciones y los permisos se garantizan en el servidor y la base de datos.
 
-## Recuperación de contraseña para el TP
+## Recuperación de contraseña
 
-No se integra un proveedor de correo. Con el backend en desarrollo o pruebas, la pantalla muestra el código generado por la API y permite pasar directamente al formulario de nueva contraseña. El código también se puede pegar manualmente. No se guarda en almacenamiento persistente ni se agrega a la URL desde la pantalla de recuperación. Al restablecer, el backend revoca las sesiones anteriores.
+El sistema no envía correos. Con el backend en desarrollo o pruebas, la pantalla muestra el código generado por la API y permite pasar directamente al formulario de nueva contraseña. El código también se puede pegar manualmente. No se guarda en almacenamiento persistente ni se agrega a la URL desde la pantalla de recuperación. Al restablecer, el backend revoca las sesiones anteriores.
 
 ## Sesión y autorización
 
 El JWT se conserva en `sessionStorage` de la pestaña y se valida contra `/profile` al recargar. La interfaz no guarda contraseñas. Un `401` en operaciones autenticadas elimina la sesión local y redirige al acceso. Un error de conexión permite reintentar sin confundirlo con una sesión inválida. El cierre de sesión requiere que el backend confirme su revocación; si está desconectado, se informa el error.
 
-Las rutas privadas del frontend son una ayuda de navegación; la autorización efectiva sigue a cargo de la API existente.
+Las rutas privadas del frontend son una ayuda de navegación; la autorización efectiva la realiza la API.
 
 ## Imágenes y enlaces
 
-Los veinte ejemplos cargados desde cero incluyen fotografías o fotogramas de los modelos correspondientes, optimizados en WebP y servidos por el backend. En el pie se accede a **Créditos de imágenes**, con la fuente, autoría, licencia y adaptación. La galería conserva esas fotos locales y admite imágenes personalizadas mediante URLs HTTP/HTTPS. Si falla una imagen, se muestra una ilustración de la categoría identificada como tal. Las demás imágenes siguen disponibles.
-
-En una instalación anterior, la migración 009 actualiza los ejemplos que conservan su imagen inicial. Mantiene las galerías personalizadas. Algunos modelos de ejemplo cambian para que el producto y la foto coincidan.
+Los veinte productos iniciales incluyen fotografías o fotogramas de los modelos correspondientes, optimizados en WebP y servidos por el backend. En el pie se accede a **Créditos de imágenes**, con la fuente, autoría, licencia y adaptación. La galería conserva esas fotos locales y admite imágenes personalizadas mediante URLs HTTP/HTTPS. Si falla una imagen, se muestra una ilustración de la categoría identificada como tal. Las demás imágenes siguen disponibles.
 
 La tipografía usa fuentes web de Google con alternativas del sistema; si no hay Internet se utilizan las alternativas. Las ilustraciones e íconos se incluyen en el frontend.
 
@@ -123,7 +143,7 @@ La tipografía usa fuentes web de Google con alternativas del sistema; si no hay
 | `npm test`         | Pruebas unitarias de validaciones y utilidades.     |
 | `npm run test:e2e` | Pruebas de navegador con Chromium y API real.       |
 
-Para las pruebas de navegador, instalar Chromium una vez con `npx playwright install chromium`. Estas pruebas **crean, modifican y eliminan sus propios registros**. Usar una instancia de backend conectada a una base exclusiva de pruebas con las nueve migraciones y el seed cargado, nunca la base de demostración. El frontend de las pruebas se inicia automáticamente en 5173. `API_TARGET` determina el backend usado y `E2E_ADMIN_INVITE_CODE` debe coincidir con el `ADMIN_INVITE_CODE` de esa instancia.
+Para las pruebas de navegador, instalar Chromium una vez con `npx playwright install chromium`. Estas pruebas **crean, modifican y eliminan sus propios registros**. Usar una instancia de backend conectada a una base exclusiva de pruebas, con las migraciones aplicadas y **solo el catálogo** cargado (`npm run db:migrate && npm run db:seed:catalog` desde `backend/`), nunca la base de demostración. Las pruebas cuentan consultas y destacados, por lo que necesitan una base sin los datos de demostración. El frontend de las pruebas se inicia automáticamente en 5173. `API_TARGET` determina el backend usado y `E2E_ADMIN_INVITE_CODE` debe coincidir con el `ADMIN_INVITE_CODE` de esa instancia.
 
 ```bash
 API_TARGET=http://127.0.0.1:3001 E2E_ADMIN_INVITE_CODE=codigo-de-pruebas E2E_ALLOW_WRITES=1 npm run test:e2e

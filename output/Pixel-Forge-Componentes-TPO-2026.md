@@ -34,14 +34,15 @@ Maria Paula Sarasa y Daniel Gustavo Chultaeiz
 | 8. API REST de gestión                  | 10     |
 | 9. Validaciones, sesión y accesibilidad | 11     |
 | 10. Instalación desde cero              | 12     |
-| 11. Configuración y mantenimiento       | 13     |
-| 12. Pruebas y resultados                | 14     |
-| 12.1. Ejecución de las pruebas          | 15     |
-| 13. Recorrido de demostración           | 16     |
-| 14. Trazabilidad con la consigna        | 17     |
-| 15. Código fuente y archivos de entrega | 18     |
+| 10.1. Puesta en marcha y acceso         | 13     |
+| 11. Configuración y mantenimiento       | 14     |
+| 12. Pruebas y resultados                | 15     |
+| 12.1. Ejecución de las pruebas          | 16     |
+| 13. Recorrido de demostración           | 17     |
+| 14. Trazabilidad con la consigna        | 18     |
+| 15. Código fuente y archivos de entrega | 19     |
 
-La sección 10 permite iniciar el sistema desde una instalación limpia. La sección 13 recorre el sitio público, la administración y la verificación de CORS en el navegador. La sección 14 relaciona esos casos con la consigna.
+Las secciones 10 y 10.1 permiten instalar y configurar el sistema desde cero en macOS, Windows o Linux, e incluyen las credenciales de la cuenta de demostración. La sección 13 recorre el sitio público, la administración y la verificación de CORS en el navegador. La sección 14 relaciona esos casos con la consigna.
 
 <!-- pagina -->
 
@@ -51,20 +52,21 @@ Pixel Forge Componentes es una plataforma web para un comercio de componentes de
 
 ### Roles
 
-| Rol           | Acceso                            | Responsabilidades                                                                                                             |
-| ------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Visitante     | Sitio público, sin registro       | Consultar información, buscar y filtrar productos, comparar precios disponibles y enviar consultas.                           |
-| Administrador | Cuenta registrada y sesión válida | Gestionar perfil, información institucional, categorías, productos, promociones, novedades y consultas. Consultar el Resumen. |
+| Rol           | Acceso                                                     | Responsabilidades                                                                                                             |
+| ------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Visitante     | Sitio público, sin registro                                | Consultar información, buscar y filtrar productos, comparar precios disponibles y enviar consultas.                           |
+| Administrador | Cuenta registrada con código de invitación y sesión válida | Gestionar perfil, información institucional, categorías, productos, promociones, novedades y consultas. Consultar el Resumen. |
 
 ### Límites del trabajo práctico
 
 - El catálogo publica información comercial y canaliza consultas. El flujo de atención se gestiona desde el panel.
 - La recuperación de contraseña se demuestra localmente con el código que devuelve la API en desarrollo y pruebas. El sistema está preparado para una demostración local.
-- La carga inicial incorpora **6 categorías y 20 productos con fotos locales**. En una base nueva, el administrador configura los datos del comercio, selecciona destacados y crea las promociones que quiera mostrar.
+- La carga inicial incorpora **6 categorías y 20 productos con fotos locales** y datos de demostración: la cuenta `admin@pixelforge.com`, la información del comercio, destacados, promociones, novedades y consultas en los tres estados. Así todas las funciones pueden probarse desde la primera instalación.
+- El registro de nuevos administradores exige el código de invitación configurado en el backend (`pixel-forge-demo-2026` en la demostración).
 
 ### Recorrido principal
 
-Una persona encuentra un producto, revisa su disponibilidad, precio y galería, y abre Contacto con el asunto precargado. El formulario guarda la consulta en PostgreSQL con estado **Pendiente**. El administrador la abre en el panel, puede marcarla **Leída** o **Respondida**, devolverla a **Pendiente** y eliminarla con confirmación.
+Una persona encuentra un producto, revisa su disponibilidad, precio y galería, y abre Contacto con el asunto precargado. El formulario guarda la consulta en PostgreSQL con estado **Pendiente**. El administrador la abre en el panel, puede marcarla **Leída** o **Respondida**, devolverla a **Pendiente**, registrar un feedback interno, responder por correo con el asunto precargado y eliminarla con confirmación.
 
 <!-- pagina -->
 
@@ -98,7 +100,7 @@ El detalle permite elegir miniaturas con mouse o teclado. Los 20 productos inici
 | Productos                | Alta, edición, eliminación confirmada, visibilidad, disponibilidad, destacados manuales y galerías de hasta 10 imágenes. El listado muestra el precio vigente.               |
 | Categorías               | Alta, edición y eliminación de categorías vacías. Se exige una categoría existente por producto. PostgreSQL protege las categorías en uso.                                   |
 | Promociones y novedades  | Crear, editar, publicar, volver a borrador y eliminar. Una promoción puede vincular un producto y un precio promocional.                                                     |
-| Consultas                | Listado, filtro por estado, detalle, cambio de estado y eliminación confirmada.                                                                                              |
+| Consultas                | Listado, filtro por estado, detalle, cambio de estado, feedback interno, respuesta por correo con asunto precargado y eliminación confirmada.                                |
 | Información del comercio | Nombre, descripción, dirección, teléfono, redes sociales y horarios. Los datos se consumen desde el área pública.                                                            |
 | Mi perfil                | Edición de nombre, apellido, correo y teléfono. El servidor garantiza que el correo sea único.                                                                               |
 
@@ -206,7 +208,7 @@ Independientes: store_information, inquiries y schema_migrations.
 | `auth_sessions`         | Identificador de sesión, administrador, vencimiento y revocación.                                                                                                     |
 | `password_reset_tokens` | Resumen SHA-256 del código, administrador, vencimiento y marca de uso.                                                                                                |
 | `store_information`     | Fila única con nombre, descripción, dirección, teléfono, redes en JSONB y horarios.                                                                                   |
-| `inquiries`             | Contacto, asunto, mensaje y estado `pending`, `read` o `answered`. Inicialmente `pending`.                                                                            |
+| `inquiries`             | Contacto, asunto, mensaje, estado `pending`, `read` o `answered` (inicialmente `pending`) y feedback interno opcional de hasta 2000 caracteres.                       |
 | `schema_migrations`     | Versiones aplicadas y fecha de aplicación.                                                                                                                            |
 
 Las escrituras de galería se guardan con el producto en una transacción. Las publicaciones vinculadas y las ediciones de precio habitual bloquean la fila del producto para verificar el importe con datos consistentes. El modelo ampliado está en el anexo de código y archivos de entrega.
@@ -217,19 +219,19 @@ Las escrituras de galería se guardan con el producto en una transacción. Las p
 
 Base local `http://localhost:3000/api/v1`. Las rutas de administrador requieren la cabecera `Authorization: Bearer <token>`. Los recursos funcionales se devuelven en `data`. Los listados paginados incluyen también `meta` con página, límite y total.
 
-| Método y ruta relativa                                     | Acceso        | Resultado                                                        |
-| ---------------------------------------------------------- | ------------- | ---------------------------------------------------------------- |
-| `GET /health`                                              | Público       | Estado del servidor HTTP.                                        |
-| `GET /health/ready`                                        | Público       | Disponibilidad de PostgreSQL. Responde 503 si la conexión falla. |
-| `POST /auth/register` · `POST /auth/login`                 | Público       | Registro con sesión automática e inicio de sesión.               |
-| `POST /auth/logout`                                        | Administrador | Revoca la sesión actual.                                         |
-| `POST /auth/forgot-password`                               | Público       | Genera el código si la cuenta existe.                            |
-| `POST /auth/reset-password`                                | Público       | Cambia la contraseña y revoca sesiones anteriores.               |
-| `GET /profile` · `PATCH /profile`                          | Administrador | Consulta y actualiza datos personales.                           |
-| `GET /products` · `GET /products/:id`                      | Público       | Listado y ficha de productos activos.                            |
-| `GET /admin/products` · `GET /admin/products/:id`          | Administrador | Listado y ficha. Incluyen productos inactivos.                   |
-| `POST /admin/products`                                     | Administrador | Crea un producto con su imagen o galería.                        |
-| `PATCH /admin/products/:id` · `DELETE /admin/products/:id` | Administrador | Actualiza campos, visibilidad o galería, o elimina el producto.  |
+| Método y ruta relativa                                     | Acceso        | Resultado                                                                |
+| ---------------------------------------------------------- | ------------- | ------------------------------------------------------------------------ |
+| `GET /health`                                              | Público       | Estado del servidor HTTP.                                                |
+| `GET /health/ready`                                        | Público       | Disponibilidad de PostgreSQL. Responde 503 si la conexión falla.         |
+| `POST /auth/register` · `POST /auth/login`                 | Público       | Registro con código de invitación y sesión automática; inicio de sesión. |
+| `POST /auth/logout`                                        | Administrador | Revoca la sesión actual.                                                 |
+| `POST /auth/forgot-password`                               | Público       | Genera el código si la cuenta existe.                                    |
+| `POST /auth/reset-password`                                | Público       | Cambia la contraseña y revoca sesiones anteriores.                       |
+| `GET /profile` · `PATCH /profile`                          | Administrador | Consulta y actualiza datos personales.                                   |
+| `GET /products` · `GET /products/:id`                      | Público       | Listado y ficha de productos activos.                                    |
+| `GET /admin/products` · `GET /admin/products/:id`          | Administrador | Listado y ficha. Incluyen productos inactivos.                           |
+| `POST /admin/products`                                     | Administrador | Crea un producto con su imagen o galería.                                |
+| `PATCH /admin/products/:id` · `DELETE /admin/products/:id` | Administrador | Actualiza campos, visibilidad o galería, o elimina el producto.          |
 
 ### Parámetros del catálogo
 
@@ -251,6 +253,7 @@ Base local `http://localhost:3000/api/v1`. Las rutas de administrador requieren 
 | `POST /inquiries`                                                  | Público       | Guarda una consulta como pendiente.                                      |
 | `GET /inquiries` · `GET /inquiries/:id`                            | Administrador | Lista y consulta mensajes. El listado admite `status`, `page` y `limit`. |
 | `PATCH /inquiries/:id/status` · `DELETE /inquiries/:id`            | Administrador | Cambia el estado o elimina la consulta.                                  |
+| `PATCH /inquiries/:id/feedback`                                    | Administrador | Guarda o borra el feedback interno de la consulta.                       |
 | `GET /announcements`                                               | Público       | Lista promociones y novedades visibles en Inicio.                        |
 | `GET /admin/announcements` · `GET /admin/announcements/:id`        | Administrador | Lista publicaciones y borradores, y obtiene una publicación.             |
 | `GET /admin/announcements/products`                                | Administrador | Opciones de producto y precio habitual para el formulario.               |
@@ -296,58 +299,90 @@ El diseño usa modo claro, menú móvil, grillas adaptables y tablas administrat
 
 ### Requisitos
 
-Git, Node.js **24.20.0**, npm y PostgreSQL **17** con `psql` y `createdb` disponibles. `fnm` es opcional y usa `.node-version` para elegir Node. Postman sirve para probar la API. Playwright y Chromium se usan en las pruebas de navegador.
+Node.js **24** (versión de referencia 24.20.0, fijada en `.node-version` de cada proyecto), npm y PostgreSQL **17**. Git solo es necesario para clonar los repositorios. Postman es opcional. El sistema usa tres puertos locales: PostgreSQL 5432, API 3000 y sitio 5173.
 
-### Terminal 1 · API y datos
+### Paso 0 · Obtener el código
+
+Descomprimir `Aplicaciones-Interactivas-TPO.zip` (backend) y `Aplicaciones-Interactivas-TPO-Frontend.zip` (frontend) en una misma carpeta; cada uno crea una carpeta con su nombre. Como alternativa, clonar ambos repositorios:
 
 ```bash
 git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO.git
-cd Aplicaciones-Interactivas-TPO
-fnm use                         # si se utiliza fnm
-# Iniciar PostgreSQL. En macOS con Homebrew:
-brew services start postgresql@17
-createdb gamer_store             # primera vez
-cd backend
-npm ci
-cp -n .env.example .env
-# Revisar DATABASE_URL y JWT_SECRET en .env antes de seguir.
-npm run db:setup
-npm run dev
+git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend.git
 ```
 
-Configurar `DATABASE_URL` en `backend/.env` con el usuario, puerto y base locales. `db:setup` aplica las nueve migraciones e incorpora seis categorías y veinte productos con fotos. La API queda en `http://localhost:3000`.
+### Paso 1 · Instalar PostgreSQL y crear la base
 
-### Terminal 2 · Interfaz
+| Sistema               | Instalación y creación de la base `gamer_store`                                                                                                                                                               | `DATABASE_URL`                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| macOS                 | `brew install postgresql@17` · `brew services start postgresql@17` · `createdb gamer_store`                                                                                                                   | `postgresql://localhost:5432/gamer_store`                     |
+| Windows               | Instalador oficial de postgresql.org. Anotar la contraseña del usuario `postgres`. Crear la base desde pgAdmin (_Databases → Create → Database…_) o con `CREATE DATABASE gamer_store;` en _SQL Shell (psql)_. | `postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store` |
+| Linux (Debian/Ubuntu) | `sudo apt install postgresql` · `sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"` · `sudo -u postgres createdb gamer_store`                                                               | `postgresql://postgres:postgres@localhost:5432/gamer_store`   |
+
+### Paso 2 · Backend: API y datos (terminal 1)
 
 ```bash
-git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend.git
-cd Aplicaciones-Interactivas-TPO-Frontend
-fnm use                         # si se utiliza fnm
+cd Aplicaciones-Interactivas-TPO/backend
 npm ci
-npm run dev
+cp .env.example .env          # Windows: copy .env.example .env
+# Editar .env: DATABASE_URL con la URL del paso 1.
+npm run db:setup              # diez migraciones, catálogo y datos de demostración
+npm run dev                   # API en http://localhost:3000
 ```
 
-Abrir `http://127.0.0.1:5173`. Entrar a **Acceso admin → Creá tu cuenta**, completar el registro y cargar la información del comercio. El catálogo inicial queda visible desde el momento en que la API y la base están disponibles.
+`db:setup` debe terminar con `Seed complete` y `Demo data ready`. Para comprobar la API, abrir `http://localhost:3000/api/v1/health/ready`: debe responder `{"status":"ready","database":"connected"}`.
+
+<!-- pagina -->
+
+## 10.1. Puesta en marcha y acceso
+
+### Paso 3 · Frontend: sitio web (terminal 2)
+
+```bash
+cd Aplicaciones-Interactivas-TPO-Frontend
+npm ci
+npm run dev                   # sitio en http://127.0.0.1:5173
+```
+
+Abrir `http://127.0.0.1:5173`. Vite reenvía `/api` a `http://localhost:3000`, por lo que no hace falta configurar CORS ni variables en el frontend.
+
+### Paso 4 · Ingresar con los datos de demostración
+
+| Dato                       | Valor o contenido                                                                       |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| Administrador              | **`admin@pixelforge.com`** · contraseña **`PixelForge2026!`** (Acceso admin)            |
+| Registro de otra cuenta    | Código de invitación `pixel-forge-demo-2026` (variable `ADMIN_INVITE_CODE` del backend) |
+| Catálogo                   | 6 categorías y 20 productos con fotos, disponibles, sin stock o a pedido                |
+| Comercio                   | Nombre, descripción, dirección, teléfono, redes sociales y horarios                     |
+| Destacados y publicaciones | 3 destacados manuales, 2 promociones publicadas, 1 novedad publicada y 1 borrador       |
+| Consultas                  | 4 consultas: 2 pendientes, 1 leída y 1 respondida, con feedback interno                 |
+
+La carga es idempotente: repetir `npm run db:seed` solo completa lo que falta, sin duplicar registros ni pisar lo editado desde el panel.
+
+### Alternativa · Script SQL único
+
+`backend/database/create_database.sql` crea el mismo esquema y los mismos datos que `npm run db:setup`. Se ejecuta una vez sobre la base vacía, en lugar de `npm run db:setup`, desde la carpeta `Aplicaciones-Interactivas-TPO`:
+
+```bash
+psql -v ON_ERROR_STOP=1 -d "postgresql://localhost:5432/gamer_store" -f backend/database/create_database.sql
+```
+
+También puede abrirse y ejecutarse completo en el _Query Tool_ de pgAdmin, porque no usa comandos propios de `psql`. Corre en una transacción: si algo falla, no queda nada a medias. Luego se inicia la API con `npm run dev`.
 
 <!-- pagina -->
 
 ## 11. Configuración y mantenimiento
 
-| Variable                                                | Repo     | Uso local                                                                              |
-| ------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
-| `NODE_ENV`, `PORT`                                      | Backend  | `development` y `3000` para la demostración.                                           |
-| `DATABASE_URL`                                          | Backend  | URL a la base de trabajo, por ejemplo `postgresql://localhost:5432/gamer_store`.       |
-| `DATABASE_SSL`, `DATABASE_POOL_MAX`                     | Backend  | TLS y máximo del pool. Valores locales del ejemplo `false` y `10`.                     |
-| `JWT_SECRET`                                            | Backend  | Secreto local de firma de al menos 32 caracteres. Usar un secreto propio.              |
-| `JWT_EXPIRES_SECONDS`, `PASSWORD_RESET_EXPIRES_MINUTES` | Backend  | Duración de sesión y código. Valores de ejemplo `28800` y `30`.                        |
-| `BCRYPT_ROUNDS`                                         | Backend  | Costo del hash configurado en `10` por defecto.                                        |
-| `CORS_ALLOWED_ORIGINS`                                 | Backend  | Orígenes HTTP(S) separados por comas. Una lista vacía deshabilita CORS. |
-| `API_TARGET`                                            | Frontend | Destino del proxy. Por defecto `http://localhost:3000`. Reiniciar Vite tras cambiarlo. |
-
-### Actualizar una base existente
-
-Con la API detenida, ejecutar `npm run db:migrate` desde `backend/` y reiniciar el servidor. El ejecutor registra cada versión con una transacción. La 006 agrega destacados, la 007 crea las galerías, la 008 agrega promociones y novedades y la 009 instala las fotos en ejemplos que conservan su imagen inicial. Las galerías editadas se preservan.
-
+| Variable                                                | Repo     | Uso local                                                                                   |
+| ------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `NODE_ENV`, `PORT`                                      | Backend  | `development` y `3000` para la demostración.                                                |
+| `DATABASE_URL`                                          | Backend  | URL a la base de trabajo, por ejemplo `postgresql://localhost:5432/gamer_store`.            |
+| `DATABASE_SSL`, `DATABASE_POOL_MAX`                     | Backend  | TLS y máximo del pool. Valores locales del ejemplo `false` y `10`.                          |
+| `JWT_SECRET`                                            | Backend  | Secreto local de firma de al menos 32 caracteres. Usar un secreto propio.                   |
+| `JWT_EXPIRES_SECONDS`, `PASSWORD_RESET_EXPIRES_MINUTES` | Backend  | Duración de sesión y código. Valores de ejemplo `28800` y `30`.                             |
+| `BCRYPT_ROUNDS`                                         | Backend  | Costo del hash configurado en `10` por defecto.                                             |
+| `CORS_ALLOWED_ORIGINS`                                  | Backend  | Orígenes HTTP(S) separados por comas. Una lista vacía deshabilita CORS.                     |
+| `ADMIN_INVITE_CODE`                                     | Backend  | Código para registrar administradores. Demo: `pixel-forge-demo-2026`. Vacío lo deshabilita. |
+| `API_TARGET`                                            | Frontend | Destino del proxy. Por defecto `http://localhost:3000`. Reiniciar Vite tras cambiarlo.      |
 
 ### Diagnóstico local
 
@@ -357,21 +392,21 @@ Consultar `/api/v1/health` para verificar Express y `/api/v1/health/ready` para 
 
 ## 12. Pruebas y resultados
 
-Resultados de la revisión del catálogo con fotos locales, usando Node.js 24.20.0 y bases aisladas. Las pruebas rápidas incluyen la revisión de CORS.
+Resultados de la versión de entrega, usando Node.js 24.20.0, PostgreSQL 17 y bases aisladas. Las pruebas rápidas incluyen la revisión de CORS y del script de creación.
 
 | Conjunto               | Resultado    | Cobertura representativa                                                                                                                  |
 | ---------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Frontend unitarias     | 23 aprobadas | Validaciones, precio, URLs, galería y agregación del dashboard.                                                                           |
-| Chromium con API real  | 16 aprobadas | Sitio público, administración, recuperación, promociones, galería, destacados, responsive y errores.                                      |
-| Backend rápidas        | 32 aprobadas | Contratos de entrada, imágenes WebP, estados HTTP y CORS con origen permitido, origen ajeno y solicitud previa.                                                                      |
-| Backend con PostgreSQL | 32 aprobadas | Autenticación, consultas, categorías, persistencia, galerías, precios y concurrencia de publicaciones.                                    |
+| Chromium con API real  | 17 aprobadas | Sitio público, administración, recuperación, promociones, galería, destacados, consultas con feedback, responsive y errores.              |
+| Backend rápidas        | 39 aprobadas | Contratos de entrada, imágenes WebP, estados HTTP, CORS, datos de demostración válidos y script SQL actualizado.                          |
+| Backend con PostgreSQL | 36 aprobadas | Autenticación, consultas, categorías, persistencia, galerías, precios, concurrencia y carga de demostración idempotente.                  |
 | Build y formato        | Aprobados    | `npm run build` y `npm run format:check` en frontend.                                                                                     |
-| SQL y migraciones      | Aprobados    | Esquema vacío con 9 migraciones, 6 categorías, 20 productos y 20 fotos iniciales. La 009 preserva galerías y publicaciones administradas. |
+| SQL y migraciones      | Aprobados    | El script de entrega y `db:setup` producen el mismo esquema y los mismos datos sobre bases vacías. El migrador reconoce las 10 versiones. |
 
 ### Casos de integración destacados
 
 - El acceso administrativo rechaza visitantes sin sesión. Un correo duplicado se rechaza incluso cuando cambia el uso de mayúsculas. Las sesiones se invalidan al cerrar sesión o al restablecer la contraseña.
-- Un error durante la escritura de una galería revierte la modificación. Las pruebas cubren compatibilidad con el campo de imagen anterior y edición simultánea.
+- Un error durante la escritura de una galería revierte la modificación. Las pruebas cubren también ediciones simultáneas.
 - Dos publicaciones concurrentes para el mismo producto permiten una sola oferta. El filtro con límites iguales incluye el precio promocional exacto. Al retirar la oferta vuelve el precio habitual.
 - Las pruebas de navegador comprueban el precio de oferta en el listado administrativo, el catálogo, los filtros y la ficha. También verifican que una oferta se incorpore a Destacados al publicarse y se retire al volver a borrador. Las comprobaciones de accesibilidad abarcan recorridos específicos.
 
@@ -384,14 +419,15 @@ Desde frontend, ejecutar `npm test`, `npm run build` y `npm run format:check`. P
 ```bash
 createdb gamer_store_e2e
 export DATABASE_URL=postgresql://localhost:5432/gamer_store_e2e
-NODE_ENV=test npm run db:setup
-NODE_ENV=test PORT=3001 npm start
+npm run db:migrate && npm run db:seed:catalog
+NODE_ENV=test PORT=3001 ADMIN_INVITE_CODE=codigo-e2e npm start
 ```
 
 En frontend, instalar Chromium una vez con `npx playwright install chromium` y ejecutar:
 
 ```bash
-API_TARGET=http://127.0.0.1:3001 E2E_ALLOW_WRITES=1 npm run test:e2e
+API_TARGET=http://127.0.0.1:3001 E2E_ADMIN_INVITE_CODE=codigo-e2e \
+E2E_ALLOW_WRITES=1 npm run test:e2e
 ```
 
 Desde backend, ejecutar `npm test`. Para integración, crear una base exclusiva y usar la misma URL de pruebas en ambas variables:
@@ -403,31 +439,31 @@ DATABASE_URL=postgresql://localhost:5432/gamer_store_test \
 NODE_ENV=test npm run test:integration
 ```
 
-Las suites de integración y navegador escriben datos. Usar bases separadas que puedan limpiarse. Para el recorrido en navegador, el puerto 5173 tiene que estar libre.
+Las suites de integración y navegador escriben datos. Usar bases separadas que puedan limpiarse. La base de navegador lleva solo el catálogo (`db:seed:catalog`), porque las pruebas cuentan consultas y destacados. Para el recorrido en navegador, el puerto 5173 tiene que estar libre.
 
 <!-- pagina -->
 
 ## 13. Recorrido de demostración
 
-| Paso | Acción                                                                                                                                | Verificación esperada                                                                                                             |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Abrir Inicio y Componentes. Buscar `Ryzen`, seleccionar categoría o disponibilidad y navegar.                                         | Los 20 productos iniciales están disponibles según los filtros. Buscar, ordenar y recargar mantiene los parámetros en la URL.     |
-| 2    | Abrir un detalle y pulsar **Consultar por este producto**. Enviar primero el formulario vacío y luego uno válido.                     | El asunto se precarga. El foco va al primer error. La consulta válida queda persistida como Pendiente.                            |
-| 3    | Ir a `/admin/consultas` sin sesión, registrarse y volver al destino solicitado.                                                       | El acceso está protegido. El correo repetido se rechaza y la consulta aparece en el panel.                                        |
-| 4    | Marcar la consulta Leída, Respondida y Pendiente. Modificar el perfil y el comercio.                                                  | Los filtros reflejan los cambios. Los datos publicados aparecen en Nosotros, Contacto y el pie.                                   |
-| 5    | Crear una categoría y asignarla a un producto. Agregar dos imágenes, reordenarlas y probar el destacado manual.                       | La principal cambia en las tarjetas, la galería responde al teclado y el producto aparece entre los destacados activos.           |
-| 6    | Quitar la selección manual y publicar una oferta vinculada. Buscar el producto en Administración y filtrar por precio en el catálogo. | Se muestra el precio de oferta en Administración. El producto aparece en Destacados y el catálogo filtra por el importe vigente.  |
-| 7    | Desactivar y reactivar el producto. Volver la promoción a borrador.                                                                   | La inactividad oculta el producto y su anuncio. Retirar la oferta restaura el precio habitual y deja vigente la selección manual. |
-| 8    | Actualizar Resumen. Cerrar sesión y recuperar contraseña con el código de desarrollo.                                                 | Los conteos reflejan el estado actual. La nueva contraseña funciona y se revocan sesiones anteriores.                             |
+| Paso | Acción                                                                                                                                | Verificación esperada                                                                                                                |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | Abrir Inicio y Componentes. Buscar `Ryzen`, seleccionar categoría o disponibilidad y navegar.                                         | Los 20 productos iniciales están disponibles según los filtros. Buscar, ordenar y recargar mantiene los parámetros en la URL.        |
+| 2    | Abrir un detalle y pulsar **Consultar por este producto**. Enviar primero el formulario vacío y luego uno válido.                     | El asunto se precarga. El foco va al primer error. La consulta válida queda persistida como Pendiente.                               |
+| 3    | Ir a `/admin/consultas` sin sesión e ingresar con `admin@pixelforge.com` / `PixelForge2026!`.                                         | El acceso está protegido y vuelve al destino solicitado. La consulta nueva aparece junto a las cuatro de demostración.               |
+| 4    | Marcar la consulta Leída, Respondida y Pendiente, guardar un feedback y pulsar Responder. Modificar el perfil y el comercio.          | Los filtros reflejan los cambios y el correo se abre con el asunto. Los datos publicados aparecen en Nosotros, Contacto y el pie.    |
+| 5    | Crear una categoría y asignarla a un producto. Agregar dos imágenes, reordenarlas y probar el destacado manual.                       | La principal cambia en las tarjetas, la galería responde al teclado y el producto aparece entre los destacados activos.              |
+| 6    | Quitar la selección manual y publicar una oferta vinculada. Buscar el producto en Administración y filtrar por precio en el catálogo. | Se muestra el precio de oferta en Administración. El producto aparece en Destacados y el catálogo filtra por el importe vigente.     |
+| 7    | Desactivar y reactivar el producto. Volver la promoción a borrador.                                                                   | La inactividad oculta el producto y su anuncio. Retirar la oferta restaura el precio habitual y deja vigente la selección manual.    |
+| 8    | Actualizar Resumen. Cerrar sesión, registrar otra cuenta con el código `pixel-forge-demo-2026` y recuperar su contraseña.             | Los conteos reflejan el estado actual. El correo repetido se rechaza. La nueva contraseña funciona y se revocan sesiones anteriores. |
 
 Para la revisión visual, recorrer Inicio, catálogo y administración en anchos de 375, 768, 1024 y 1440 píxeles. Probar el menú móvil, foco, miniaturas, mensajes y desplazamiento interno de tablas.
 
 ### Verificación de CORS en el navegador
 
-Configurá `CORS_ALLOWED_ORIGINS=http://127.0.0.1:5173` en `backend/.env` y reiniciá Express. Abrí ese frontend y probá esta llamada desde la consola.
+Con `CORS_ALLOWED_ORIGINS=http://127.0.0.1:5173` en `backend/.env` y la API reiniciada, abrir el frontend y ejecutar esta llamada desde la consola del navegador.
 
 ```js
-await fetch("http://127.0.0.1:3000/api/v1/health").then(r => r.json())
+await fetch("http://127.0.0.1:3000/api/v1/health").then((r) => r.json());
 ```
 
 Devuelve `{ status: "ok" }`. En **Network**, la llamada directa usa el puerto 3000 y lleva `Access-Control-Allow-Origin` con el origen del frontend. Las llamadas vía Vite usan el puerto 5173.
@@ -450,26 +486,29 @@ Devuelve `{ status: "ok" }`. En **Network**, la llamada directa usa el puerto 30
 
 ### Funcionalidades adicionales
 
-| Extra                              | Estado                                                                                                                                                                           |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard con métricas             | Implementado con datos de la API y actualización manual.                                                                                                                         |
-| Múltiples imágenes por publicación | Implementado con galería ordenada y selección de imagen principal.                                                                                                               |
-| Buscador avanzado                  | Implementada la combinación de texto, categoría, disponibilidad, destacados, rango de precios, orden y paginación. La calificación del extra depende del criterio de la cátedra. |
-| Promociones o novedades            | Implementado con gestión de publicaciones y precios de oferta en catálogo.                                                                                                       |
-| Publicaciones destacadas           | Implementado con selección administrativa y visibilidad pública.                                                                                                                 |
+| Extra                              | Estado                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Dashboard con métricas             | Implementado con datos de la API y actualización manual.                                                           |
+| Múltiples imágenes por publicación | Implementado con galería ordenada y selección de imagen principal.                                                 |
+| Buscador avanzado                  | Implementada la combinación de texto, categoría, disponibilidad, destacados, rango de precios, orden y paginación. |
+| Promociones o novedades            | Implementado con gestión de publicaciones y precios de oferta en catálogo.                                         |
+| Publicaciones destacadas           | Implementado con selección administrativa y visibilidad pública.                                                   |
 
 <!-- pagina -->
 
 ## 15. Código fuente y archivos de entrega
 
-| Material                   | Ubicación                                                                                                                                                                                                                                                                                                                                          |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Código frontend            | [Aplicaciones-Interactivas-TPO-Frontend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend) · versión de referencia [`964288d`](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend/commit/964288d3bb3643257f9d9ab90802556400b498e5).                                                                          |
-| Código backend             | [Aplicaciones-Interactivas-TPO](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO) · versión de referencia [`9c829ad`](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO/commit/9c829ad60287c4c610b7b2d6dfd639d54cf213d7).                                                                                                     |
-| Script de creación         | [`backend/database/create_database.sql`](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO/blob/9c829ad60287c4c610b7b2d6dfd639d54cf213d7/backend/database/create_database.sql) y [migraciones SQL](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO/tree/9c829ad60287c4c610b7b2d6dfd639d54cf213d7/backend/src/db/migrations). |
-| Modelo relacional ampliado | [`backend/docs/BASE_DE_DATOS.md`](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO/blob/9c829ad60287c4c610b7b2d6dfd639d54cf213d7/backend/docs/BASE_DE_DATOS.md), con relaciones, restricciones y consultas de inspección.                                                                                                               |
-| Prueba de la API           | [Guía de Postman](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO/blob/9c829ad60287c4c610b7b2d6dfd639d54cf213d7/backend/docs/PRUEBAS_CON_POSTMAN.md) y colección en `backend/postman/`. Las rutas de publicaciones de esta versión están en la sección 8.                                                                              |
-| Recorrido manual           | [Guía de pruebas del frontend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend/blob/964288d3bb3643257f9d9ab90802556400b498e5/docs/PRUEBAS_MANUALES.md).                                                                                                                                                                       |
-| Consigna                   | `TPO Segundo Cuatrimestre 2026.pdf`, en la raíz del repositorio del backend.                                                                                                                                                                                                                                                                       |
+| Material                   | Ubicación                                                                                                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Código frontend            | `Aplicaciones-Interactivas-TPO-Frontend.zip` o el repositorio [Aplicaciones-Interactivas-TPO-Frontend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend). |
+| Código backend             | `Aplicaciones-Interactivas-TPO.zip` o el repositorio [Aplicaciones-Interactivas-TPO](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO), carpeta `backend/`.        |
+| Script de creación         | `backend/database/create_database.sql`: esquema completo, catálogo y datos de demostración en un único archivo SQL.                                                           |
+| Migraciones y datos        | `backend/src/db/migrations/`, `backend/src/db/seed-products.js` y `backend/src/db/demo-data.js`.                                                                              |
+| Modelo relacional ampliado | `backend/docs/BASE_DE_DATOS.md`, con relaciones, restricciones y consultas de inspección.                                                                                     |
+| Manual de instalación      | Secciones 10 y 10.1, y el `README.md` de cada proyecto.                                                                                                                       |
+| Prueba de la API           | `backend/docs/PRUEBAS_CON_POSTMAN.md` y colección en `backend/postman/`.                                                                                                      |
+| Recorrido manual           | `docs/PRUEBAS_MANUALES.md` del frontend.                                                                                                                                      |
+| Documentación              | Este documento, en `output/pdf/` del frontend, con su fuente en `output/Pixel-Forge-Componentes-TPO-2026.md`.                                                                 |
+| Consigna                   | `TPO Segundo Cuatrimestre 2026.pdf`, en la raíz del proyecto del backend.                                                                                                     |
 
-Los commits enlazados identifican el código fuente de la entrega, con fotos locales, precios de oferta en Administración, destacados automáticos y CORS configurable en Express. Las [fotos WebP y sus créditos](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO/tree/9c829ad60287c4c610b7b2d6dfd639d54cf213d7/backend/public/catalog-media) se incluyen en el repositorio del backend.
+Ninguno de los dos proyectos incluye `node_modules`: las dependencias se instalan con `npm ci` a partir de los `package-lock.json` incluidos. Las fotos WebP del catálogo y sus créditos están en `backend/public/catalog-media/`.

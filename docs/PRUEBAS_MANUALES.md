@@ -1,6 +1,6 @@
 # Recorrido de verificación manual
 
-Iniciar la API y PostgreSQL, ejecutar `npm run dev` y abrir http://127.0.0.1:5173.
+Iniciar la API y PostgreSQL, ejecutar `npm run dev` y abrir http://127.0.0.1:5173. La carga inicial del backend (`npm run db:setup`) crea la cuenta de demostración `admin@pixelforge.com` / `PixelForge2026!`, la información del comercio, destacados, promociones, novedades y consultas de ejemplo.
 
 ## Sitio público
 
@@ -17,15 +17,15 @@ Iniciar la API y PostgreSQL, ejecutar `npm run dev` y abrir http://127.0.0.1:517
 ## Sesión y administración
 
 1. Abrir `/admin/productos` sin sesión: debe mostrar acceso y regresar al destino al ingresar.
-2. Probar el registro con un código de invitación incorrecto y comprobar el mensaje de error. Ingresar el código configurado en el backend y verificar el acceso al panel. Probar el mismo correo con el código válido desde otra sesión y comprobar el mensaje de correo duplicado.
+2. Ingresar con la cuenta de demostración y verificar el acceso al panel. Cerrar sesión y probar el registro con un código de invitación incorrecto: debe mostrar el mensaje de error. Registrar otra cuenta con el código `pixel-forge-demo-2026` (el `ADMIN_INVITE_CODE` del backend) y verificar el acceso. Probar el mismo correo con el código válido desde otra sesión y comprobar el mensaje de correo duplicado.
 3. Editar el perfil, recargar y comprobar persistencia.
-4. Completar datos del comercio, horarios y redes. Consultar Nosotros, Contacto y el pie público.
+4. Revisar los datos del comercio precargados, modificar horarios y redes, y consultar Nosotros, Contacto y el pie público.
 5. Crear, editar y eliminar una categoría vacía.
 6. Crear un producto con categoría, descripción, imagen, precio y disponibilidad. Editarlo y comprobar persistencia.
 7. Intentar borrar su categoría: debe informar que tiene productos asociados.
 8. Desactivar el producto: debe desaparecer del catálogo público y seguir disponible al editar en administración. Activarlo nuevamente.
 9. Eliminar el producto con confirmación, luego eliminar la categoría.
-10. Abrir una consulta y marcarla como leída, respondida y pendiente. Verificar los filtros y eliminarla con confirmación.
+10. Abrir una consulta y marcarla como leída, respondida y pendiente. Guardar, editar y borrar su feedback interno y usar **Responder**. Verificar los filtros y eliminarla con confirmación.
 11. Cerrar sesión: volver a abrir una ruta privada y comprobar que requiere acceso.
 
 ## Dashboard administrativo
@@ -40,27 +40,25 @@ Iniciar la API y PostgreSQL, ejecutar `npm run dev` y abrir http://127.0.0.1:517
 
 ## Productos destacados
 
-1. Si se actualiza una instalación anterior, detener la API, ejecutar `npm run db:migrate` desde `backend/` y reiniciarla. Los productos previos deben conservar sus datos y quedar sin destacar.
-2. Crear un producto: **Destacar producto** comienza desmarcado. Marcarlo, guardar y recargar la edición para comprobar persistencia. Repetir al editar un producto existente.
-3. Desde el listado, destacar y quitar de destacados; comprobar mensajes, bloqueo durante el envío y filtros **Destacados / Sin destacar** combinados con categoría, búsqueda y visibilidad. Recargar y comprobar que los filtros persisten en URL.
-4. Abrir Inicio: mostrar hasta cuatro destacados activos, con ofertas primero y destacados manuales restantes del más reciente al más antiguo. Verificar la identificación y el enlace a todos.
-5. Abrir **Ver todos los destacados**: comprobar el filtro **Selección → Solo destacados**, combinarlo con búsqueda, categoría, disponibilidad y orden. Paginar, recargar, retroceder y limpiar filtros.
-6. Abrir un destacado y comprobar la identificación junto a la disponibilidad. Quitar el destacado: debe seguir en el catálogo si está activo.
-7. Desactivar un destacado: debe desaparecer de Inicio, catálogo y detalle público, manteniendo la selección en administración. Reactivarlo: debe volver a aparecer.
-8. Sin destacados, comprobar el estado vacío de Inicio y que el catálogo general siga disponible. Interrumpir la solicitud de destacados y reintentar: la sección informa el error sin bloquear el resto del inicio.
-9. Revisar Inicio y administración en 375, 768, 1024 y 1440 píxeles; las tablas se desplazan dentro de su contenedor, sin desbordar la página. Comprobar teclado, etiquetas y estados de los interruptores.
+1. Crear un producto: **Destacar producto** comienza desmarcado. Marcarlo, guardar y recargar la edición para comprobar persistencia. Repetir al editar un producto existente.
+2. Desde el listado, destacar y quitar de destacados; comprobar mensajes, bloqueo durante el envío y filtros **Destacados / Sin destacar** combinados con categoría, búsqueda y visibilidad. Recargar y comprobar que los filtros persisten en URL.
+3. Abrir Inicio: mostrar hasta cuatro destacados activos, con ofertas primero y destacados manuales restantes del más reciente al más antiguo. Verificar la identificación y el enlace a todos.
+4. Abrir **Ver todos los destacados**: comprobar el filtro **Selección → Solo destacados**, combinarlo con búsqueda, categoría, disponibilidad y orden. Paginar, recargar, retroceder y limpiar filtros.
+5. Abrir un destacado y comprobar la identificación junto a la disponibilidad. Quitar el destacado: debe seguir en el catálogo si está activo.
+6. Desactivar un destacado: debe desaparecer de Inicio, catálogo y detalle público, manteniendo la selección en administración. Reactivarlo: debe volver a aparecer.
+7. Sin destacados, comprobar el estado vacío de Inicio y que el catálogo general siga disponible. Interrumpir la solicitud de destacados y reintentar: la sección informa el error sin bloquear el resto del inicio.
+8. Revisar Inicio y administración en 375, 768, 1024 y 1440 píxeles; las tablas se desplazan dentro de su contenedor, sin desbordar la página. Comprobar teclado, etiquetas y estados de los interruptores.
 
 ## Galerías de imágenes
 
-1. Con la API detenida, aplicar `npm run db:migrate` en el backend y reiniciarla. Un producto anterior debe mantener su imagen como única principal, sin cambios en precio, disponibilidad, visibilidad o destacado.
-2. Crear un producto con tres URLs HTTP/HTTPS. Agregar filas y comprobar vistas previas. Probar una fila vacía, FTP y una URL repetida: deben mostrar errores por imagen y enfocar la primera inválida al enviar.
-3. Mover una imagen arriba y abajo. La primera debe quedar como principal. Guardar, recargar y comprobar todas las URLs y su orden.
-4. Abrir catálogo y destacados: deben usar la principal. Abrir el detalle, seleccionar miniaturas con clic y con Tab/Enter y comprobar el contador y el cambio de imagen.
-5. Probar una imagen inaccesible: debe mostrar la alternativa de categoría sin impedir elegir otras.
-6. Editar precio o visibilidad conservando las imágenes. Quitar una imagen intermedia y luego la principal: debe promoverse la primera restante. No se permite quitar la última.
-7. Agregar diez imágenes: debe deshabilitarse Agregar imagen. Eliminar una: debe volver a habilitarse. Comprobar que el servidor también rechace más de diez, colecciones vacías y URLs repetidas.
-8. Eliminar el producto con confirmación; comprobar que la API deje de devolverlo y no queden filas suyas en `product_images`. No se eliminan archivos en los sitios que alojan las URLs.
-9. Revisar detalle y editor en 375, 768, 1024 y 1440 píxeles, sin desborde de página. La fila de miniaturas puede desplazarse dentro de su contenedor.
+1. Crear un producto con tres URLs HTTP/HTTPS. Agregar filas y comprobar vistas previas. Probar una fila vacía, FTP y una URL repetida: deben mostrar errores por imagen y enfocar la primera inválida al enviar.
+2. Mover una imagen arriba y abajo. La primera debe quedar como principal. Guardar, recargar y comprobar todas las URLs y su orden.
+3. Abrir catálogo y destacados: deben usar la principal. Abrir el detalle, seleccionar miniaturas con clic y con Tab/Enter y comprobar el contador y el cambio de imagen.
+4. Probar una imagen inaccesible: debe mostrar la alternativa de categoría sin impedir elegir otras.
+5. Editar precio o visibilidad conservando las imágenes. Quitar una imagen intermedia y luego la principal: debe promoverse la primera restante. No se permite quitar la última.
+6. Agregar diez imágenes: debe deshabilitarse Agregar imagen. Eliminar una: debe volver a habilitarse. Comprobar que el servidor también rechace más de diez, colecciones vacías y URLs repetidas.
+7. Eliminar el producto con confirmación; comprobar que la API deje de devolverlo y no queden filas suyas en `product_images`. No se eliminan archivos en los sitios que alojan las URLs.
+8. Revisar detalle y editor en 375, 768, 1024 y 1440 píxeles, sin desborde de página. La fila de miniaturas puede desplazarse dentro de su contenedor.
 
 ## Promociones y novedades
 
