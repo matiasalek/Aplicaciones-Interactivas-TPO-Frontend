@@ -1,6 +1,6 @@
 # Cobertura de la consigna
 
-Relación entre la consigna (`TPO Segundo Cuatrimestre 2026.pdf`, incluida en el repositorio del backend) y las pantallas que la implementan.
+Relación entre la consigna (`TPO Segundo Cuatrimestre 2026.pdf`, incluida en el proyecto del backend) y las pantallas que la implementan.
 
 ## Requisitos obligatorios
 
@@ -11,7 +11,7 @@ Relación entre la consigna (`TPO Segundo Cuatrimestre 2026.pdf`, incluida en el
 | Búsqueda y categorías              | Texto, categoría, disponibilidad y rango de precios; filtros almacenados en URL.                                      |
 | Datos de cada publicación          | Nombre, categoría, imagen o ilustración identificada, descripción, precio ARS y disponibilidad.                       |
 | 20 productos precargados           | El backend carga 20 productos y datos de demostración en la base. El frontend no incluye datos ficticios propios.     |
-| Registro del administrador         | `/registrarse`: nombre, apellido, correo, teléfono, contraseña y confirmación.                                        |
+| Registro del administrador         | `/registrarse`: nombre, apellido, correo, teléfono, contraseña, confirmación y código de invitación.                  |
 | Correos únicos                     | Validación de formato local y mensaje del conflicto `EMAIL_CONFLICT` del servidor.                                    |
 | Inicio y cierre de sesión          | `/ingresar` y acción de cierre real mediante `/auth/logout`.                                                          |
 | Recuperación de contraseña         | `/recuperar-contrasena` y `/restablecer-contrasena`, con el código que devuelve la API en desarrollo.                 |
@@ -22,7 +22,7 @@ Relación entre la consigna (`TPO Segundo Cuatrimestre 2026.pdf`, incluida en el
 | Categoría obligatoria              | Selector requerido; sin categorías se ofrece crear una antes de agregar productos.                                    |
 | CRUD de categorías                 | `/admin/categorias`, alta, edición y eliminación con aviso de categoría en uso.                                       |
 | Formulario de contacto             | Nombre, correo, teléfono opcional, asunto y mensaje. POST a `/inquiries`; confirmación después de persistir.          |
-| Gestión de consultas               | Listado, detalle, filtro de estado, cambio a pendiente/leída/respondida y eliminación confirmada.                     |
+| Gestión de consultas               | Listado, detalle, filtro de estado, cambio a pendiente/leída/respondida, feedback interno y eliminación confirmada.   |
 | Roles                              | Visitante accede al sitio público; administrador autenticado accede a `/admin/*`.                                     |
 | React, HTML, CSS, JavaScript       | React + Vite, JSX, CSS Modules; sin TypeScript.                                                                       |
 | React Router                       | Navegación declarativa con rutas anidadas, rutas protegidas y página 404.                                             |
@@ -32,7 +32,7 @@ Relación entre la consigna (`TPO Segundo Cuatrimestre 2026.pdf`, incluida en el
 | Autenticación y autorización       | JWT, perfil validado, manejo de expiración y autorización del backend.                                                |
 | Manejo de errores                  | Fallos de conexión, errores de negocio traducidos, estados vacíos y reintentos.                                       |
 | Diseño responsive                  | Navegación móvil, grillas adaptables, formularios de una columna y tablas desplazables.                               |
-| Separación frontend/backend        | Repositorios independientes; comunicación por API REST mediante proxy local.                                          |
+| Separación frontend/backend        | Proyectos independientes; comunicación por API REST mediante proxy local.                                             |
 
 ## Extra implementado: dashboard con métricas y estadísticas
 
@@ -48,7 +48,7 @@ El backend guarda la selección en `is_featured` y ofrece el filtro `isFeatured`
 
 ## Extra implementado: múltiples imágenes por publicación
 
-Los productos admiten de una a diez URLs HTTP/HTTPS ordenadas, con principal en la primera posición. Administración permite agregar, quitar y reordenar con botones; valida cada URL, el límite y los duplicados. El detalle público presenta miniaturas seleccionables con mouse o teclado, posición actual y alternativa local ante fallos de carga. Las tarjetas usan la principal.
+Los productos admiten de una a diez imágenes ordenadas (URLs HTTP/HTTPS o fotos propias del catálogo), con principal en la primera posición. Administración permite agregar, quitar y reordenar con botones; valida cada URL, el límite y los duplicados. El detalle público presenta miniaturas seleccionables con mouse o teclado, posición actual y alternativa local ante fallos de carga. Las tarjetas usan la principal.
 
 La tabla `product_images` guarda la galería de cada producto. Altas y ediciones se guardan en una transacción, con bloqueo de la fila al editar; editar otros campos conserva la galería. Eliminar un producto elimina sus imágenes en cascada. Las imágenes se informan como URLs, sin carga de archivos.
 
@@ -63,10 +63,10 @@ El catálogo permite precio mínimo y máximo opcionales en ARS, aplicados al pu
 ## Documentación de entrega
 
 - Documento principal: `output/pdf/Pixel-Forge-Componentes-TPO-2026.pdf` (fuente en `output/Pixel-Forge-Componentes-TPO-2026.md`), con descripción funcional, modelo de datos, diagrama de navegación y manual de instalación y configuración.
-- Modelo de datos ampliado: `backend/docs/BASE_DE_DATOS.md`, en el repositorio del servidor.
+- Modelo de datos ampliado: `backend/docs/BASE_DE_DATOS.md`, en el proyecto del backend.
 - Diagrama de navegación y arquitectura: `ARQUITECTURA.md`.
-- Manual de instalación: README del servidor (base de datos y API) y README del frontend.
-- Código fuente: ambos repositorios, sin `node_modules`.
+- Manual de instalación: secciones 10 a 10.2 del documento principal, README del backend (base de datos y API) y README del frontend.
+- Código fuente: ambos proyectos, sin `node_modules`.
 - Script de creación de base con datos de demostración: `backend/database/create_database.sql`.
 
 ## Decisiones de diseño y alcance

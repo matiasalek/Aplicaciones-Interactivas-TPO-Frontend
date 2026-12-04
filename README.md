@@ -1,8 +1,8 @@
-# Pixel Forge Componentes — Frontend
+# Pixel Forge Componentes: frontend
 
-Frontend del TPO de Aplicaciones Interactivas, separado del repositorio del backend. Incluye el sitio público y el área de administración con React, JavaScript, React Router y CSS Modules. La interfaz utiliza exclusivamente modo claro y está adaptada a dispositivos móviles.
+Frontend del TPO de Aplicaciones Interactivas, separado del proyecto del backend. Incluye el sitio público y el área de administración con React, JavaScript, React Router y CSS Modules. La interfaz utiliza exclusivamente modo claro y está adaptada a dispositivos móviles.
 
-La consigna (**TPO Segundo Cuatrimestre 2026.pdf**) está en el [repositorio del backend](https://github.com/matiasalek/Aplicaciones-Interactivas-TPO). Los requisitos se relacionan con las pantallas en [docs/REQUISITOS.md](docs/REQUISITOS.md).
+La consigna (**TPO Segundo Cuatrimestre 2026.pdf**) está en la raíz del proyecto del backend. Los requisitos se relacionan con las pantallas en [docs/REQUISITOS.md](docs/REQUISITOS.md).
 
 ## Documentación de entrega
 
@@ -11,7 +11,7 @@ La consigna (**TPO Segundo Cuatrimestre 2026.pdf**) está en el [repositorio del
 
 ## Ejecución local
 
-Requisitos: Node.js 24 o posterior (versión de referencia 24.20.0, fijada en `.node-version`) y npm. El backend tiene que estar funcionando con su base de datos preparada.
+Requisitos: Node.js 24 o posterior y npm (se desarrolló con 24.20.0, indicada en `.node-version`). El backend tiene que estar funcionando con su base de datos preparada.
 
 1. Obtener el código: descomprimir `Aplicaciones-Interactivas-TPO.zip` y `Aplicaciones-Interactivas-TPO-Frontend.zip` en una misma carpeta. Como alternativa, clonar ambos repositorios:
 
@@ -20,8 +20,8 @@ Requisitos: Node.js 24 o posterior (versión de referencia 24.20.0, fijada en `.
    git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend.git
    ```
 
-2. Levantar PostgreSQL y la API siguiendo el inicio rápido del README del backend (`Aplicaciones-Interactivas-TPO/README.md`). La API debe responder en `http://localhost:3000/api/v1/health`.
-3. En otra terminal, desde la carpeta donde están los dos proyectos:
+2. Instalar PostgreSQL, preparar la base y levantar la API siguiendo el «Inicio rápido» del README del backend (`Aplicaciones-Interactivas-TPO/README.md`). La API debe responder en `http://localhost:3000/api/v1/health`.
+3. Abrir una terminal nueva, sin cerrar la de la API (en Windows, otra ventana del Símbolo del sistema). Desde la carpeta donde están los dos proyectos:
 
    ```bash
    cd Aplicaciones-Interactivas-TPO-Frontend
@@ -29,9 +29,7 @@ Requisitos: Node.js 24 o posterior (versión de referencia 24.20.0, fijada en `.
    npm run dev
    ```
 
-   Con `fnm` o `nvm`, ejecutar antes `fnm use` o `nvm use` para tomar la versión de `.node-version`.
-
-4. Abrir **http://127.0.0.1:5173**.
+4. Abrir **http://127.0.0.1:5173** en el navegador. El sitio queda disponible mientras la terminal siga abierta.
 5. Para el área privada, entrar a **Acceso admin** con la cuenta de demostración que crea la carga inicial del backend:
 
    | Correo                 | Contraseña        |
@@ -40,7 +38,7 @@ Requisitos: Node.js 24 o posterior (versión de referencia 24.20.0, fijada en `.
 
    Para probar el registro de otra cuenta, usar el código de invitación `pixel-forge-demo-2026`, configurado en `ADMIN_INVITE_CODE` del `.env` del backend.
 
-No es necesario agregar CORS: el servidor de Vite reenvía `/api` al backend. Si la API escucha en otro puerto, copiar `.env.example` a `.env` y ajustar `API_TARGET`; reiniciar Vite después.
+El frontend no necesita archivo `.env` ni configuración de CORS: el servidor de Vite reenvía `/api` a `http://localhost:3000`. Solo si la API usa otro puerto, copiar `.env.example` como `.env`, ajustar `API_TARGET` y reiniciar con `npm run dev`. El puerto 5173 tiene que estar libre.
 
 Si PostgreSQL o la API están detenidos, las pantallas muestran un error con la posibilidad de reintentar.
 
@@ -97,7 +95,7 @@ Los productos nuevos quedan sin destacar por defecto. Sin destacados, el inicio 
 
 ## Galería de imágenes
 
-En el formulario de producto se pueden agregar de una a diez URLs públicas HTTP/HTTPS, de hasta 2000 caracteres cada una. **Agregar imagen** incorpora una fila; los botones de subir y bajar cambian el orden, y eliminar quita una imagen del formulario. La primera es la principal y se utiliza en tarjetas del catálogo y destacados. Para cambiarla, mover la imagen elegida al primer lugar. Siempre debe quedar al menos una imagen.
+En el formulario de producto se pueden agregar de una a diez imágenes, de hasta 2000 caracteres cada una: URLs públicas HTTP/HTTPS o las rutas de las fotos propias del catálogo, que usan los productos iniciales. **Agregar imagen** incorpora una fila; los botones de subir y bajar cambian el orden, y eliminar quita una imagen del formulario. La primera es la principal y se utiliza en tarjetas del catálogo y destacados. Para cambiarla, mover la imagen elegida al primer lugar. Siempre debe quedar al menos una imagen.
 
 Las filas incluyen una vista previa, validaciones por imagen y control de URLs repetidas. Los cambios se guardan al pulsar **Crear producto** o **Guardar producto**. El detalle público permite seleccionar miniaturas con mouse o teclado y muestra la posición actual; un producto con una sola imagen conserva la presentación simple.
 
@@ -143,10 +141,20 @@ La tipografía usa fuentes web de Google con alternativas del sistema; si no hay
 | `npm test`         | Pruebas unitarias de validaciones y utilidades.     |
 | `npm run test:e2e` | Pruebas de navegador con Chromium y API real.       |
 
-Para las pruebas de navegador, instalar Chromium una vez con `npx playwright install chromium`. Estas pruebas **crean, modifican y eliminan sus propios registros**. Usar una instancia de backend conectada a una base exclusiva de pruebas, con las migraciones aplicadas y **solo el catálogo** cargado (`npm run db:migrate && npm run db:seed:catalog` desde `backend/`), nunca la base de demostración. Las pruebas cuentan consultas y destacados, por lo que necesitan una base sin los datos de demostración. El frontend de las pruebas se inicia automáticamente en 5173. `API_TARGET` determina el backend usado y `E2E_ADMIN_INVITE_CODE` debe coincidir con el `ADMIN_INVITE_CODE` de esa instancia.
+Para las pruebas de navegador, instalar Chromium una vez con `npx playwright install chromium`. Estas pruebas **crean, modifican y eliminan sus propios registros**, por lo que necesitan una API conectada a una base exclusiva de pruebas, con las migraciones aplicadas y **solo el catálogo** cargado: las pruebas cuentan consultas y destacados. Los ejemplos usan la sintaxis de macOS y Linux para las variables de entorno.
+
+Desde `backend/`, con una base vacía `gamer_store_e2e`:
 
 ```bash
-API_TARGET=http://127.0.0.1:3001 E2E_ADMIN_INVITE_CODE=codigo-de-pruebas E2E_ALLOW_WRITES=1 npm run test:e2e
+export DATABASE_URL=postgresql://localhost:5432/gamer_store_e2e
+npm run db:migrate && npm run db:seed:catalog
+NODE_ENV=test PORT=3001 ADMIN_INVITE_CODE=codigo-e2e npm start
+```
+
+Desde este proyecto, en otra terminal (el frontend de las pruebas se inicia automáticamente en 5173):
+
+```bash
+API_TARGET=http://127.0.0.1:3001 E2E_ADMIN_INVITE_CODE=codigo-e2e E2E_ALLOW_WRITES=1 npm run test:e2e
 ```
 
 El detalle de la estructura y la navegación está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). El recorrido manual está en [docs/PRUEBAS_MANUALES.md](docs/PRUEBAS_MANUALES.md).

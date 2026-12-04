@@ -21,6 +21,7 @@ src/
     api.js                    # Fetch, timeout, token y errores en español
     dashboard.js              # Lectura paginada y agregación de métricas
     hooks.js                  # Carga cancelable y mutaciones sin doble envío
+    productImages.js          # Referencias de imágenes y fotos del catálogo
     validation.js             # Reglas reutilizables de los formularios
   pages/
     PublicPages.jsx           # Inicio, catálogo, detalle, nosotros, contacto
@@ -59,7 +60,7 @@ flowchart TD
   Admin --> Categorias[Listar / crear / editar / eliminar categorías]
   Admin --> Publicaciones[Listar / editar / publicar promociones y novedades]
   Admin --> Consultas[Listado de consultas]
-  Consultas --> Consulta[Detalle / cambiar estado / eliminar]
+  Consultas --> Consulta[Detalle / estado / feedback / responder / eliminar]
   Admin --> Comercio[Crear o actualizar información institucional]
   Admin --> Perfil[Editar perfil]
   Admin --> Cierre[Cerrar sesión]

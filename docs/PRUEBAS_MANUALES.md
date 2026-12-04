@@ -90,7 +90,7 @@ Iniciar la API y PostgreSQL, ejecutar `npm run dev` y abrir http://127.0.0.1:517
 - Probar rutas inexistentes y un identificador de producto inválido.
 - Probar una URL de imagen inaccesible: debe mostrar ilustración identificada como alternativa.
 - Recorrer con Tab y Shift+Tab, incluyendo menú móvil, formularios y diálogo de eliminación.
-- Comprobar anchos de 375, 768 y 1440 píxeles. Las tablas administrativas se desplazan dentro de su contenedor; la página no debe desbordar horizontalmente.
+- Comprobar anchos de 375, 768, 1024 y 1440 píxeles. Las tablas administrativas se desplazan dentro de su contenedor; la página no debe desbordar horizontalmente.
 - El aspecto debe permanecer claro aunque el sistema operativo use modo oscuro.
 
 No ejecutar las pruebas automatizadas con datos que se quieran conservar. Las pruebas E2E requieren una API contra una base aislada de pruebas.
