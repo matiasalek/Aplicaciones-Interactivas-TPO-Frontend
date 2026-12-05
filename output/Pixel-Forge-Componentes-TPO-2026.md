@@ -39,11 +39,12 @@ Maria Paula Sarasa y Daniel Gustavo Chultaeiz
 | 11. Configuración y mantenimiento       | 15     |
 | 12. Pruebas y resultados                | 16     |
 | 12.1. Ejecución de las pruebas          | 17     |
-| 13. Recorrido de demostración           | 18     |
-| 14. Trazabilidad con la consigna        | 19     |
-| 15. Código fuente y archivos de entrega | 20     |
+| 12.2. Pruebas en Windows (cmd)          | 18     |
+| 13. Recorrido de demostración           | 19     |
+| 14. Trazabilidad con la consigna        | 20     |
+| 15. Código fuente y archivos de entrega | 21     |
 
-Las secciones 10 a 10.2 permiten instalar y configurar el sistema desde cero en Windows, macOS o Linux, e incluyen las credenciales de la cuenta de demostración y una guía de problemas frecuentes. La sección 13 recorre el sitio público, la administración y la verificación de CORS en el navegador. La sección 14 relaciona esos casos con la consigna.
+Las secciones 10 a 10.2 permiten instalar y configurar el sistema desde cero en Windows, macOS o Linux, e incluyen las credenciales de la cuenta de demostración y una guía de problemas frecuentes. La sección 12.2 reúne los comandos de prueba para el Símbolo del sistema de Windows. La sección 13 recorre el sitio público, la administración y la verificación de CORS en el navegador. La sección 14 relaciona esos casos con la consigna.
 
 <!-- pagina -->
 
@@ -301,12 +302,12 @@ El diseño usa modo claro, menú móvil, grillas adaptables y tablas administrat
 ### Requisitos
 
 - **Node.js 24 o posterior** con npm (desarrollado con 24.20.0), desde el instalador LTS de nodejs.org.
-- **PostgreSQL 17**, con el que se desarrolló y probó. Usa SQL estándar, por lo que también debería funcionar con la versión 16.
+- **PostgreSQL 17**, con el que se desarrolló; las pruebas también pasan con las versiones 16, 18 y 19.
 - Git solo para clonar. Puertos locales: PostgreSQL 5432, API 3000 y sitio 5173.
 
 ### Paso 0 · Obtener el código
 
-Descomprimir `Aplicaciones-Interactivas-TPO.zip` y `Aplicaciones-Interactivas-TPO-Frontend.zip` en una misma carpeta; cada uno crea su carpeta. Como alternativa, clonar los repositorios:
+Descomprimir `Aplicaciones-Interactivas-TPO.zip` y `Aplicaciones-Interactivas-TPO-Frontend.zip` en una misma carpeta (en Windows, clic derecho → _Extraer todo…_); cada uno crea su carpeta. Como alternativa, clonar los repositorios:
 
 ```bash
 git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO.git
@@ -317,11 +318,11 @@ git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO-Frontend.g
 
 **Windows**
 
-1. Descargar el instalador de PostgreSQL 17 desde postgresql.org/download/windows y ejecutarlo.
+1. Descargar el instalador de PostgreSQL 17 desde postgresql.org/download/windows y ejecutarlo. Con otra versión (18 o 19), donde dice 17 va ese número.
 2. Dejar los componentes marcados, que incluyen pgAdmin 4. Definir una contraseña para el usuario `postgres` y anotarla. Dejar el puerto `5432`. Stack Builder se puede cerrar sin instalar nada.
 3. Abrir pgAdmin 4, desplegar _Servers → PostgreSQL 17_ e ingresar la contraseña. Clic derecho en _Databases → Create → Database…_, escribir `gamer_store` y guardar.
 
-`DATABASE_URL`: `postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store`, con la clave del paso 2. Conviene una clave de letras y números: `@ : / # ? %` y los espacios deben codificarse (`@` → `%40`).
+`DATABASE_URL`: `postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store`, con la contraseña del punto 2. Conviene usar letras y números; `@ : / # ? %` y los espacios se codifican (`@` → `%40`).
 
 **macOS (Homebrew)**
 
@@ -333,7 +334,7 @@ createdb gamer_store
 # DATABASE_URL=postgresql://localhost:5432/gamer_store
 ```
 
-**Linux (Debian/Ubuntu)**: `sudo apt install postgresql` · `sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"` · `sudo -u postgres createdb gamer_store`. Instala la versión de la distribución (16 en Ubuntu 24.04). `DATABASE_URL`: `postgresql://postgres:postgres@localhost:5432/gamer_store`.
+**Linux (Debian/Ubuntu)**: `sudo apt install postgresql` · `sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"` · `sudo -u postgres createdb gamer_store`. Instala la versión de la distribución (16 en Ubuntu 24.04), que también funciona. `DATABASE_URL`: `postgresql://postgres:postgres@localhost:5432/gamer_store`.
 
 <!-- pagina -->
 
@@ -388,19 +389,20 @@ Abrir `http://127.0.0.1:5173` en el navegador. Vite reenvía `/api` a `http://lo
 | Destacados y publicaciones | 3 destacados manuales, 2 promociones publicadas, 1 novedad publicada y 1 borrador       |
 | Consultas                  | 4 consultas: 2 pendientes, 1 leída y 1 respondida, con feedback interno                 |
 
-Repetir `npm run db:seed` solo completa lo que falta, sin duplicar registros ni pisar lo editado desde el panel.
-
 ### Problemas frecuentes
 
-| Problema                                                         | Solución                                                                                                                      |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `npm` o `node` no se reconocen                                   | Instalar Node.js y abrir una terminal nueva.                                                                                  |
-| PowerShell indica que la ejecución de scripts está deshabilitada | Usar el Símbolo del sistema (cmd) o ejecutar `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.                           |
-| `password authentication failed for user "postgres"`             | La contraseña de `DATABASE_URL` no coincide con la definida al instalar PostgreSQL.                                           |
-| `database "gamer_store" does not exist`                          | Falta crear la base (paso 1).                                                                                                 |
-| `ECONNREFUSED` o `/api/v1/health/ready` responde 503             | PostgreSQL no está iniciado. En Windows: _Servicios_ → `postgresql-x64-17` → Iniciar.                                         |
-| Aviso del Firewall de Windows al iniciar la API                  | Se puede permitir o cancelar: el sitio se conecta a la API dentro del mismo equipo.                                           |
-| `EADDRINUSE` o el puerto 5173 está en uso                        | Cerrar el programa que ocupa el puerto. Para la API, también se puede cambiar `PORT` en `.env` y `API_TARGET` en el frontend. |
+| Problema                                                                                              | Solución                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm` o `node` no se reconocen                                                                        | Instalar Node.js y abrir una terminal nueva.                                                                                                 |
+| PowerShell indica que la ejecución de scripts está deshabilitada                                      | Usar el Símbolo del sistema (cmd), escribir `npm.cmd` en lugar de `npm` o ejecutar `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.    |
+| `El sistema no puede encontrar la ruta especificada` al hacer `cd`                                    | La terminal no está en la carpeta que contiene los dos proyectos. Si quedó una carpeta dentro de otra con el mismo nombre, usar la exterior. |
+| `password authentication failed for user "postgres"` o `la autentificación password falló…` (`28P01`) | La contraseña de `DATABASE_URL` no coincide con la definida al instalar PostgreSQL.                                                          |
+| `database "gamer_store" does not exist` o `no existe la base de datos…` (`3D000`)                     | Falta crear la base (paso 1).                                                                                                                |
+| `ECONNREFUSED` o `/api/v1/health/ready` responde 503                                                  | PostgreSQL no está iniciado. En Windows: _Servicios_ → `postgresql-x64-17` → Iniciar.                                                        |
+| Aviso del Firewall de Windows al iniciar la API o el sitio                                            | Se puede permitir o cancelar: el sitio y la API se comunican dentro del mismo equipo.                                                        |
+| `EADDRINUSE` o el puerto 5173 está en uso                                                             | Cerrar el programa que ocupa el puerto. Para la API, también se puede cambiar `PORT` en `.env` y `API_TARGET` en el frontend.                |
+
+En un Windows en español, PostgreSQL muestra sus errores en español y algunas letras acentuadas pueden verse como `�`. El código entre paréntesis identifica el error.
 
 <!-- pagina -->
 
@@ -422,6 +424,10 @@ Repetir `npm run db:seed` solo completa lo que falta, sin duplicar registros ni 
 
 `backend/database/create_database.sql` crea el mismo esquema y los mismos datos que `npm run db:setup` y puede usarse en su lugar en el paso 2. En pgAdmin (recomendado en Windows): seleccionar la base `gamer_store`, abrir _Tools → Query Tool_, abrir el archivo con _Open File_ y ejecutarlo completo con _Execute_ (F5). Con psql, desde la carpeta `Aplicaciones-Interactivas-TPO` y con la URL de `DATABASE_URL`: `psql -v ON_ERROR_STOP=1 -d "<DATABASE_URL>" -f backend/database/create_database.sql`. Corre en una transacción; después se sigue con `npm run dev`.
 
+### Datos de demostración
+
+Repetir `npm run db:seed` solo completa lo que falta, sin duplicar registros ni pisar lo editado desde el panel.
+
 ### Diagnóstico local
 
 Consultar `/api/v1/health` para verificar Express y `/api/v1/health/ready` para verificar PostgreSQL. Si la primera funciona y la segunda devuelve 503, revisar que PostgreSQL esté iniciado y que la URL de la base sea correcta. Si falla el sitio y la API funciona, revisar `API_TARGET` y el puerto de Vite. Los archivos `.env` permanecen locales.
@@ -430,16 +436,16 @@ Consultar `/api/v1/health` para verificar Express y `/api/v1/health/ready` para 
 
 ## 12. Pruebas y resultados
 
-Resultados de la versión de entrega, usando Node.js 24 y 26, PostgreSQL 17 y bases aisladas. Las pruebas rápidas incluyen la revisión de CORS y del script de creación.
+Resultados de la versión de entrega en macOS y Windows 11, usando Node.js 24 y 26, PostgreSQL 17 y bases aisladas. Las pruebas rápidas incluyen la revisión de CORS y del script de creación.
 
-| Conjunto               | Resultado    | Cobertura representativa                                                                                                                         |
-| ---------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Frontend unitarias     | 23 aprobadas | Validaciones, precio, URLs, galería y agregación del dashboard.                                                                                  |
-| Chromium con API real  | 17 aprobadas | Sitio público, administración, recuperación, promociones, galería, destacados, consultas con feedback, responsive y errores.                     |
-| Backend rápidas        | 39 aprobadas | Contratos de entrada, imágenes WebP, estados HTTP, CORS, datos de demostración válidos y script SQL actualizado.                                 |
-| Backend con PostgreSQL | 36 aprobadas | Con PostgreSQL 17 y 16. Autenticación, consultas, categorías, persistencia, galerías, precios, concurrencia y carga de demostración idempotente. |
-| Build y formato        | Aprobados    | `npm run build` y `npm run format:check` en frontend.                                                                                            |
-| SQL y migraciones      | Aprobados    | El script de entrega y `db:setup` producen el mismo esquema y los mismos datos sobre bases vacías. El migrador reconoce las 10 versiones.        |
+| Conjunto                     | Resultado    | Cobertura representativa                                                                                                                                 |
+| ---------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend unitarias           | 23 aprobadas | Validaciones, precio, URLs, galería y agregación del dashboard.                                                                                          |
+| Chromium y Edge con API real | 17 aprobadas | Sitio público, administración, recuperación, promociones, galería, destacados, consultas con feedback, responsive y errores.                             |
+| Backend rápidas              | 41 aprobadas | Contratos de entrada, imágenes WebP, estados HTTP, CORS, errores de PostgreSQL 16 a 19, datos de demostración válidos y script SQL actualizado.          |
+| Backend con PostgreSQL       | 36 aprobadas | Con PostgreSQL 16, 17, 18 y 19. Autenticación, consultas, categorías, persistencia, galerías, precios, concurrencia y carga de demostración idempotente. |
+| Build y formato              | Aprobados    | `npm run build` y `npm run format:check` en frontend.                                                                                                    |
+| SQL y migraciones            | Aprobados    | El script de entrega y `db:setup` producen el mismo esquema y los mismos datos sobre bases vacías. El migrador reconoce las 10 versiones.                |
 
 ### Casos de integración destacados
 
@@ -452,7 +458,7 @@ Resultados de la versión de entrega, usando Node.js 24 y 26, PostgreSQL 17 y ba
 
 ## 12.1. Ejecución de las pruebas
 
-Desde frontend, ejecutar `npm test`, `npm run build` y `npm run format:check`. Los ejemplos siguientes usan la sintaxis de macOS y Linux para las variables de entorno. Para navegador, preparar una base exclusiva y una API de pruebas desde `backend/`:
+Desde frontend, ejecutar `npm test`, `npm run build` y `npm run format:check`. Los ejemplos siguientes usan la sintaxis de macOS y Linux; los equivalentes para Windows están en la sección 12.2. Para navegador, preparar una base exclusiva y una API de pruebas desde `backend/`:
 
 ```bash
 createdb gamer_store_e2e
@@ -478,6 +484,50 @@ NODE_ENV=test npm run test:integration
 ```
 
 Las suites de integración y navegador escriben datos. Usar bases separadas que puedan limpiarse. La base de navegador lleva solo el catálogo (`db:seed:catalog`), porque las pruebas cuentan consultas y destacados. Para el recorrido en navegador, el puerto 5173 tiene que estar libre.
+
+<!-- pagina -->
+
+## 12.2. Pruebas en Windows (cmd)
+
+En el **Símbolo del sistema**, `set "VARIABLE=valor"` define una variable para esa ventana; las comillas evitan espacios sobrantes al final del valor. El instalador de PostgreSQL no agrega `createdb` al `PATH`, por eso se usa su ruta completa; pide la contraseña del usuario `postgres`. Reemplazar `CONTRASEÑA` como en el paso 1, y `17` en la ruta si se instaló otra versión.
+
+### Pruebas de navegador
+
+Terminal 1, desde `backend`: base exclusiva y API de pruebas.
+
+```bat
+"C:\Program Files\PostgreSQL\17\bin\createdb.exe" -U postgres gamer_store_e2e
+set "DATABASE_URL=postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store_e2e"
+npm run db:migrate && npm run db:seed:catalog
+set "NODE_ENV=test"
+set "PORT=3001"
+set "ADMIN_INVITE_CODE=codigo-e2e"
+npm start
+```
+
+Terminal 2, desde el frontend. Chromium se instala una sola vez:
+
+```bat
+npx playwright install chromium
+set "API_TARGET=http://127.0.0.1:3001"
+set "E2E_ADMIN_INVITE_CODE=codigo-e2e"
+set "E2E_ALLOW_WRITES=1"
+npm run test:e2e
+```
+
+### Integración del backend
+
+Desde `backend`, con una base exclusiva:
+
+```bat
+"C:\Program Files\PostgreSQL\17\bin\createdb.exe" -U postgres gamer_store_test
+set "TEST_DATABASE_URL=postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store_test"
+set "DATABASE_URL=%TEST_DATABASE_URL%"
+set "NODE_ENV=test"
+npm run test:integration
+```
+
+La instalación de las secciones 10 a 10.2, estas pruebas y el recorrido de la sección 13 se verificaron en Windows 11 con Node.js 24 y 26, PostgreSQL 17, Chromium y Microsoft Edge.
 
 <!-- pagina -->
 
@@ -543,7 +593,7 @@ Devuelve `{ status: "ok" }`. En **Network**, la llamada directa usa el puerto 30
 | Script de creación         | `backend/database/create_database.sql`: esquema completo, catálogo y datos de demostración en un único archivo SQL.                                                           |
 | Migraciones y datos        | `backend/src/db/migrations/`, `backend/src/db/seed-products.js` y `backend/src/db/demo-data.js`.                                                                              |
 | Modelo relacional ampliado | `backend/docs/BASE_DE_DATOS.md`, con relaciones, restricciones y consultas de inspección.                                                                                     |
-| Manual de instalación      | Secciones 10 a 10.2, y el `README.md` de cada proyecto.                                                                                                                       |
+| Manual de instalación      | Secciones 10 a 10.2 (y 12.2 para pruebas en Windows), y el `README.md` de cada proyecto.                                                                                      |
 | Prueba de la API           | `backend/docs/PRUEBAS_CON_POSTMAN.md` y colección en `backend/postman/`.                                                                                                      |
 | Recorrido manual           | `docs/PRUEBAS_MANUALES.md` del frontend.                                                                                                                                      |
 | Documentación              | Este documento, en `output/pdf/` del frontend, con su fuente en `output/Pixel-Forge-Componentes-TPO-2026.md`.                                                                 |

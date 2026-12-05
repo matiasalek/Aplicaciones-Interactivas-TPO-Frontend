@@ -1632,7 +1632,7 @@
   padding: 18px;
   border-bottom: 1px solid #edf0e7;
   max-width: 340px;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   line-height: 1.5;
 }
 .tableWrap tr:last-child td {
@@ -1708,6 +1708,7 @@
   font-size: 10px;
   color: #59694d;
   padding: 8px 0;
+  white-space: nowrap;
 }
 .toggle > span {
   width: 27px;

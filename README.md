@@ -13,7 +13,7 @@ La consigna (**TPO Segundo Cuatrimestre 2026.pdf**) está en la raíz del proyec
 
 Requisitos: Node.js 24 o posterior y npm (se desarrolló con 24.20.0, indicada en `.node-version`). El backend tiene que estar funcionando con su base de datos preparada.
 
-1. Obtener el código: descomprimir `Aplicaciones-Interactivas-TPO.zip` y `Aplicaciones-Interactivas-TPO-Frontend.zip` en una misma carpeta. Como alternativa, clonar ambos repositorios:
+1. Obtener el código: descomprimir `Aplicaciones-Interactivas-TPO.zip` y `Aplicaciones-Interactivas-TPO-Frontend.zip` en una misma carpeta (en Windows, clic derecho → _Extraer todo…_). Si queda una carpeta dentro de otra con el mismo nombre, usar la exterior. Como alternativa, clonar ambos repositorios:
 
    ```bash
    git clone https://github.com/matiasalek/Aplicaciones-Interactivas-TPO.git
@@ -155,6 +155,27 @@ Desde este proyecto, en otra terminal (el frontend de las pruebas se inicia auto
 
 ```bash
 API_TARGET=http://127.0.0.1:3001 E2E_ADMIN_INVITE_CODE=codigo-e2e E2E_ALLOW_WRITES=1 npm run test:e2e
+```
+
+En Windows, desde el Símbolo del sistema (cmd). El instalador no agrega `createdb` al `PATH`, por eso se usa su ruta completa; pide la contraseña del usuario `postgres`. Si se instaló otra versión, cambiar `17` en la ruta. Desde `backend/`:
+
+```bat
+"C:\Program Files\PostgreSQL\17\bin\createdb.exe" -U postgres gamer_store_e2e
+set "DATABASE_URL=postgresql://postgres:CONTRASEÑA@localhost:5432/gamer_store_e2e"
+npm run db:migrate && npm run db:seed:catalog
+set "NODE_ENV=test"
+set "PORT=3001"
+set "ADMIN_INVITE_CODE=codigo-e2e"
+npm start
+```
+
+Desde este proyecto, en otra ventana del Símbolo del sistema:
+
+```bat
+set "API_TARGET=http://127.0.0.1:3001"
+set "E2E_ADMIN_INVITE_CODE=codigo-e2e"
+set "E2E_ALLOW_WRITES=1"
+npm run test:e2e
 ```
 
 El detalle de la estructura y la navegación está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). El recorrido manual está en [docs/PRUEBAS_MANUALES.md](docs/PRUEBAS_MANUALES.md).
